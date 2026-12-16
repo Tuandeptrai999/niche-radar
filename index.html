@@ -384,7 +384,10 @@ footer{margin-top:58px;border-top:1px solid var(--line);padding:34px 0 110px;col
   font-size:.95rem;line-height:1.72}
 footer p{margin:0 0 10px;max-width:58em}
 footer strong{color:var(--ink);font-weight:800}
-footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;font-size:1.34rem;line-height:1.48;letter-spacing:.001em;color:#e6edff;max-width:36em;margin-top:18px}
+footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;font-size:1.34rem;line-height:1.48;letter-spacing:.001em;color:#e6edff;max-width:36em;margin:0 0 14px}
+footer .footer-source{font-size:.88rem;color:var(--faint);margin:0}
+footer .footer-credit{font-size:.88rem;margin:0 0 14px}
+@media (min-width:1024px){footer .footer-credit{display:none}}
 
 /* ---------- bottom nav (mobile) ---------- */
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100vw;z-index:70;display:flex;
@@ -499,8 +502,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
     </div>
     <div class="side-card">
       <b>Built by Tuna</b> (@Tuna_bbh)<br>
-      DECA Level 5 Voice.<br>
-      Pass line, set before the test: <span class="passline-num">20 / 1,000</span>
+      DECA Level 5 Voice
     </div>
   </aside>
 
@@ -647,8 +649,9 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
     </section>
 
     <footer>
-      <p><strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong> Data: DECA public agent API (niches + ideas), refreshed daily. Pass line set before the test: 20 signups per 1,000 impressions.</p>
+      <p class="footer-credit"><strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong></p>
       <p class="signoff">20 signups per 1,000 impressions. That is my pass line, set before any test. Below the line, I would not build it — the number decides, not my feelings after the test.</p>
+      <p class="footer-source">Data: DECA public agent API (niches + ideas), refreshed daily.</p>
     </footer>
 
   </main>
