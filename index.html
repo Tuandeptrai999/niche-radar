@@ -453,6 +453,15 @@ h2{font-size:clamp(2.02rem,4.7vw,2.95rem);margin:0 0 13px;font-weight:700;letter
   text-transform:uppercase;color:var(--cyan);margin:0 0 7px 10px}
 .want q{quotes:none;margin-left:10px;display:block;font-family:var(--font-serif);font-style:italic;
   font-weight:500;font-size:1.15rem;line-height:1.46;letter-spacing:.001em}
+/* API free text can contain long URLs / unbroken tokens: never let it
+   push a card wider than its column, on any viewport or theme. */
+.card,.card h3,.card>p,.want,.want q,.proof li,.proof a,.proof .fact,
+.rank-chip,.idea,.idea h3,.idea p,.idea-meta span,.ai-msg,.ai-proof{
+  overflow-wrap:anywhere;word-break:break-word}
+.card-top h3,.idea-head>div,.proof .app{min-width:0}
+a.api-link{color:var(--cyan);text-decoration:underline;
+  text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere}
+a.api-link:hover{text-decoration-thickness:2px}
 .card-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
   padding-top:14px;border-top:1px solid var(--line);font-size:.9rem}
 .card-foot a{font-weight:700;letter-spacing:-.004em;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;color:var(--cyan)}
@@ -1443,6 +1452,50 @@ function esc(s){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
+/* API free text sometimes embeds markdown links / bare long URLs
+   (e.g. "([reddit.com](https://www.reddit.com/r/...))"). Render those
+   as a short clickable label; escape everything else. */
+function urlDomain(u){
+  try { return new URL(u).hostname.replace(/^www\./, ""); }
+  catch (e) { return String(u || ""); }
+}
+function safeHttpUrl(u){
+  try {
+    var parsed = new URL(String(u || ""));
+    return (parsed.protocol === "http:" || parsed.protocol === "https:") ? parsed.href : "";
+  } catch (e) { return ""; }
+}
+function plainText(s){
+  return String(s == null ? "" : s)
+    .replace(/!?\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/g,
+      function(_, label, url){ return label && label.trim() ? label.trim() : urlDomain(url); })
+    .replace(/<(https?:\/\/[^>\s]+)>/g, function(_, url){ return urlDomain(url); })
+    .replace(/https?:\/\/[^\s<]+/g, function(url){ return urlDomain(url); })
+    .replace(/(\*\*|__|`)/g, "");
+}
+function richText(s){
+  var text = String(s == null ? "" : s);
+  var re = /!?\[([^\]]*)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)(?:\s+"[^"]*")?\)|<(https?:\/\/[^>\s]+)>|(https?:\/\/[^\s<]+)/g;
+  var out = "", last = 0, m;
+  while ((m = re.exec(text)) !== null){
+    out += esc(text.slice(last, m.index));
+    var label = m[1], url = m[2] || m[3] || m[4], suffix = "";
+    if (m[4]){ /* bare URL: hand trailing punctuation back to the sentence */
+      while (url && /[.,;:!?]$/.test(url)){ suffix = url.slice(-1) + suffix; url = url.slice(0, -1); }
+      while (url && url.slice(-1) === ")" && url.indexOf("(") === -1){ suffix = ")" + suffix; url = url.slice(0, -1); }
+      while (url && /[\]}'"]$/.test(url)){ suffix = url.slice(-1) + suffix; url = url.slice(0, -1); }
+    }
+    var href = safeHttpUrl(url);
+    var shown = label && label.trim() ? label.trim() : urlDomain(url);
+    out += href
+      ? '<a class="api-link" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(shown) + "</a>"
+      : esc(shown);
+    out += esc(suffix);
+    last = m.index + m[0].length;
+  }
+  out += esc(text.slice(last));
+  return out;
+}
 function fmt(n){ return Number(n || 0).toLocaleString(langMeta().locale); }
 function fmtRate(n){ return Number(n).toLocaleString(langMeta().locale,{minimumFractionDigits:1,maximumFractionDigits:1}); }
 function prettyDay(day){
@@ -1503,22 +1556,26 @@ function proofRow(a){
   var parts = fact.split("·").map(function(x){ return x.trim(); }).filter(Boolean);
   var rank = parts.length > 1 ? parts.slice(1).map(localizeRank).join(" · ") : t("charting");
   var age = localizeAge(parts.length > 1 ? parts[0] : fact);
+  var appHref = safeHttpUrl(a.url);
+  var appName = esc(plainText(a.name));
   return "<li>" +
-    '<span class="rank-chip" title="' + esc(rank) + '">' + esc(rank) + "</span>" +
-    '<span class="app"><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.name) + " ↗</a>" +
-    (age ? '<span class="fact">' + esc(age) + "</span>" : "") + "</span></li>";
+    '<span class="rank-chip" title="' + esc(plainText(rank)) + '">' + esc(plainText(rank)) + "</span>" +
+    '<span class="app">' + (appHref
+      ? '<a href="' + esc(appHref) + '" target="_blank" rel="noopener">' + appName + " ↗</a>"
+      : "<a>" + appName + "</a>") +
+    (age ? '<span class="fact">' + esc(plainText(age)) + "</span>" : "") + "</span></li>";
 }
 
 function nicheCard(s){
   var apps = (s.apps || []).slice(0,3).map(proofRow).join("");
   var want = (s.people_want && s.people_want[0])
-    ? '<div class="want"><span>' + esc(t("peopleWant")) + '</span><q>' + esc(s.people_want[0]) + "</q></div>" : "";
+    ? '<div class="want"><span>' + esc(t("peopleWant")) + '</span><q>' + richText(s.people_want[0]) + "</q></div>" : "";
   var ideas = Number(s.ideas || 0);
   var boardHref = s.url || s.board_url || BOARD_URL;
   if (!/^https:\/\//.test(boardHref)) boardHref = BOARD_URL;
   return '<article class="card" id="niche-' + esc(s.id) + '">' +
-    '<div class="card-top"><h3>' + esc(s.name) + "</h3>" + heatBadge(heatOf(s)) + "</div>" +
-    "<p>" + esc(s.summary) + "</p>" +
+    '<div class="card-top"><h3>' + esc(plainText(s.name)) + "</h3>" + heatBadge(heatOf(s)) + "</div>" +
+    "<p>" + richText(s.summary) + "</p>" +
     (apps ? '<ul class="proof">' + apps + "</ul>" : "") +
     want +
     '<div class="card-foot"><span class="ideas-pill">' +
@@ -1558,7 +1615,7 @@ var BLIP_POS = [
   [88,63],[12,64]
 ];
 function shortName(name){
-  var words = String(name || "").split(/\s+/).filter(function(w){
+  var words = plainText(name).split(/\s+/).filter(function(w){
     return ["and","with","the","for"].indexOf(w.toLowerCase()) === -1;
   });
   var out = "";
@@ -1581,7 +1638,7 @@ function renderBlips(){
     btn.className = "blip " + heat + (pos[0] > 54 ? " flip" : "");
     btn.style.left = pos[0] + "%";
     btn.style.top = pos[1] + "%";
-    btn.setAttribute("aria-label", t("ariaBlip",{name:s.name, heat:heatLabel(heat)}));
+    btn.setAttribute("aria-label", t("ariaBlip",{name:plainText(s.name), heat:heatLabel(heat)}));
     btn.innerHTML = "<span class=\"leader\" aria-hidden=\"true\"></span><i></i><span class=\"tag\">" + esc(shortName(s.name)) + "</span>";
     btn.setAttribute("data-cx", pos[0]);
     btn.setAttribute("data-cy", pos[1]);
@@ -1691,12 +1748,12 @@ function ideaRow(i){
   var fillPct = Math.min(100, rate / scaleMax * 100);
   var markerPct = PASS_LINE / scaleMax * 100;
   return '<article class="idea">' +
-    '<div class="idea-head"><div><h3>' + esc(i.name) + "</h3><p>" + esc(i.one_line) + "</p></div>" +
+    '<div class="idea-head"><div><h3>' + esc(plainText(i.name)) + "</h3><p>" + richText(i.one_line) + "</p></div>" +
       '<span class="badge ' + (pass ? "pass" : "fail") + '"><i></i>' + esc(pass ? t("verdictPass") : t("verdictFail")) + "</span></div>" +
     '<div class="idea-meta">' +
-      "<span>" + esc(t("metaVerdict",{v:verdictLabel(i.verdict)})) + "</span>" +
+      "<span>" + esc(t("metaVerdict",{v:plainText(verdictLabel(i.verdict))})) + "</span>" +
       "<span>" + esc(t("metaBuild",{n:fmt(i.build_days)})) + "</span>" +
-      "<span>" + esc(t("metaFrom",{v:i.from_signal || "—"})) + "</span>" +
+      "<span>" + esc(t("metaFrom",{v:plainText(i.from_signal || "—")})) + "</span>" +
     "</div>" +
     "<div>" +
       '<div class="mini-gauge" aria-hidden="true">' +
@@ -1705,7 +1762,7 @@ function ideaRow(i){
       "</div>" +
       '<div class="mini-labels"><span>' + t("expected",{rate:fmt(Math.round(rate))}) + '</span><span>' + esc(t("passLine20")) + '</span></div>' +
     "</div>" +
-    '<a class="idea-link" href="' + esc(i.url || BOARD_URL) + '" target="_blank" rel="noopener">' + esc(t("openBoard")) + '</a>' +
+    '<a class="idea-link" href="' + esc(safeHttpUrl(i.url) || BOARD_URL) + '" target="_blank" rel="noopener">' + esc(t("openBoard")) + '</a>' +
   "</article>";
 }
 
@@ -2118,13 +2175,13 @@ applyStaticI18n();
   function proofHtml(s){
     var a = (s.apps || [])[0];
     if (!a) return "";
-    return '<span class="ai-proof">' + esc(t("aiProof", {app: a.name, fact: a.fact ? localizeFact(a.fact) : t("charting")})) + "</span>";
+    return '<span class="ai-proof">' + esc(t("aiProof", {app: plainText(a.name), fact: a.fact ? plainText(localizeFact(a.fact)) : t("charting")})) + "</span>";
   }
   function climbingHtml(){
     var d = data();
     var top = d.signals.slice(0, 3);
     var items = top.map(function(s){
-      return "<li><strong>" + esc(s.name) + '</strong><span class="ai-heat">' + esc(heatLabel(heatOf(s))) + "</span>" +
+      return "<li><strong>" + esc(plainText(s.name)) + '</strong><span class="ai-heat">' + esc(heatLabel(heatOf(s))) + "</span>" +
         proofHtml(s) + "</li>";
     }).join("");
     var risingHere = d.signals.filter(function(s){ return heatOf(s) === "rising"; }).length;
@@ -2140,9 +2197,9 @@ applyStaticI18n();
   }
   function nicheHtml(s){
     var want = (s.people_want && s.people_want[0])
-      ? "<p><strong>" + esc(t("peopleWant")) + ":</strong> " + esc(s.people_want[0]) + "</p>" : "";
-    return "<p>" + esc(t("aiHeatIs", {name: s.name, heat: heatLabel(heatOf(s)).toLowerCase()})) + "</p>" +
-      "<p>" + esc(s.summary || "") + proofHtml(s) + "</p>" + want +
+      ? "<p><strong>" + esc(t("peopleWant")) + ":</strong> " + richText(s.people_want[0]) + "</p>" : "";
+    return "<p>" + esc(t("aiHeatIs", {name: plainText(s.name), heat: heatLabel(heatOf(s)).toLowerCase()})) + "</p>" +
+      "<p>" + richText(s.summary || "") + proofHtml(s) + "</p>" + want +
       actions([{label: t("aiViewNiche"), nav: "niches", niche: s.id},
                {label: t("aiOpenBoard"), href: BOARD_URL}]);
   }
@@ -2154,9 +2211,9 @@ applyStaticI18n();
     if (!top.length) return "<p>" + esc(t("ideasEmptyH")) + " " + esc(t("ideasEmptyBody")) + "</p>";
     var items = top.map(function(i){
       var rate = Math.round(((i.expected && i.expected.signup_rate) || 0) * 1000);
-      return "<li><strong>" + esc(i.name) + '</strong><span class="ai-heat">' +
+      return "<li><strong>" + esc(plainText(i.name)) + '</strong><span class="ai-heat">' +
         esc(rate >= PASS_LINE ? t("verdictPass") : t("verdictFail")) + " · " + fmt(rate) + " / 1,000</span>" +
-        '<span class="ai-proof">' + esc(i.one_line || "") + "</span></li>";
+        '<span class="ai-proof">' + richText(i.one_line || "") + "</span></li>";
     }).join("");
     return "<p>" + esc(t("aiIdeasIntro")) + "</p><ol>" + items + "</ol>" +
       actions([{label: t("aiSeeIdeas"), nav: "ideas"}]);
@@ -2184,7 +2241,7 @@ applyStaticI18n();
     var nq = " " + norm(q) + " ";
     var best = null, bestScore = 0;
     data().signals.forEach(function(s){
-      var names = [s.name].concat((s.apps || []).map(function(a){ return a.name; }));
+      var names = [plainText(s.name)].concat((s.apps || []).map(function(a){ return plainText(a.name); }));
       names.forEach(function(name){
         var nn = norm(name);
         if (!nn) return;
