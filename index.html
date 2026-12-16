@@ -307,6 +307,21 @@ h1 .grad,h2 .grad{font-family:var(--font-serif);font-style:italic;font-weight:50
   box-shadow:0 0 12px rgba(62,224,143,.8)}
 .dataline .dot.snapshot{background:var(--amber);box-shadow:0 0 12px rgba(245,184,76,.8)}
 .dataline strong{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.updated-line{margin:7px 0 0;min-height:1.35em;font-family:var(--font-mono);font-size:.76rem;
+  font-weight:600;letter-spacing:.02em;color:var(--faint);font-variant-numeric:tabular-nums}
+/* subtle toast when the dataset rolls to a new day while the page is open */
+.data-toast{position:fixed;left:16px;z-index:96;max-width:min(340px,calc(100vw - 32px));
+  bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;cursor:pointer;
+  border:1px solid rgba(62,224,143,.45);background:rgba(8,18,52,.94);backdrop-filter:blur(16px);
+  color:var(--ink);font-size:.92rem;font-weight:700;line-height:1.45;text-align:left;
+  box-shadow:0 18px 42px rgba(0,0,0,.45);animation:ai-in .4s cubic-bezier(.22,1,.36,1)}
+.data-toast[hidden]{display:none}
+.data-toast i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 12px rgba(62,224,143,.9)}
+@media (min-width:721px){.data-toast{left:24px;bottom:24px}}
+html[data-theme="light"] .data-toast{background:rgba(255,255,255,.97);
+  border-color:rgba(10,122,69,.4);box-shadow:0 18px 42px rgba(16,38,96,.24)}
 
 /* radar panel */
 .radar-panel{border:1px solid var(--line-strong);border-radius:26px;padding:18px 18px 14px;
@@ -793,7 +808,7 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .sweep,.blip.rising i,.badge.rising i,.live-pill i,.radar-head .scan i,
-  .ai-launcher::before,.ai-head-text span i,.ai-typing i,.ai-panel,.ai-bubble,.ai-msg.bot,.ai-flash{animation:none}
+  .ai-launcher::before,.ai-head-text span i,.ai-typing i,.ai-panel,.ai-bubble,.ai-msg.bot,.ai-flash,.data-toast{animation:none}
   .card,.idea,.step,.step-link .arrow,.eco-pills a,.btn,.gauge-fill,.gauge-marker,.theme-toggle,body,.topbar,.sidebar,.bottom-nav,.chips-wrap{transition:none}
 }
 </style>
@@ -852,6 +867,7 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
             <a class="btn btn-ghost" href="#passline" data-i18n="ctaPassline">Check your pass line</a>
           </div>
           <p class="dataline" id="dataline"><span class="dot"></span>Loading today&rsquo;s scan from the DECA public API…</p>
+          <p class="updated-line" id="updated-line"></p>
         </div>
         <div class="radar-panel">
           <div class="radar-head">
@@ -1039,6 +1055,8 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
   </button>
   <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div>
+
+<button class="data-toast" type="button" id="data-toast" role="status" hidden><i aria-hidden="true"></i><span id="data-toast-text"></span></button>
 
 <!-- Radar Assistant: answers from the page's live DECA data -->
 <button class="ai-bubble" type="button" id="ai-bubble" hidden>
@@ -1390,15 +1408,15 @@ Object.keys(AI_I18N).forEach(function(code){
 /* Additional UI strings: step labels, localized DECA fact fragments,
    idea verdicts, and the assistant's honest no-Rising answer */
 var UI_I18N = {
-en:{heroEyebrow:"DECA Mono · Find / 01",stepFind:"FIND",stepValidate:"VALIDATE",stepBuild:"BUILD",stepDistribute:"DISTRIBUTE",factDayOld:"1 day old",factDaysOld:"{n} days old",factRank:"#{rank} {kind} in {cat}",factFree:"free",factPaid:"paid",factGrossing:"grossing",verdictMaybe:"maybe",verdictLikely:"likely",verdictUnlikely:"unlikely",verdictYes:"yes",verdictNo:"no",aiNoRising:"Honest answer: none of today’s {total} surfaced niches is marked Rising yet.",aiWiderRising:"DECA’s wider scan does show {wider} rising pockets, though.",aiHottestLive:"Hottest on the radar for {date}:",aiHottestSnap:"Hottest in the snapshot from {date}:"},
-vi:{heroEyebrow:"DECA Mono · Tìm / 01",stepFind:"TÌM",stepValidate:"KIỂM CHỨNG",stepBuild:"XÂY",stepDistribute:"PHÂN PHỐI",factDayOld:"1 ngày tuổi",factDaysOld:"{n} ngày tuổi",factRank:"#{rank} {kind} trong {cat}",factFree:"miễn phí",factPaid:"trả phí",factGrossing:"doanh thu",verdictMaybe:"có thể",verdictLikely:"khả thi",verdictUnlikely:"khó khả thi",verdictYes:"có",verdictNo:"không",aiNoRising:"Nói thật: chưa ngách nào trong {total} ngách hôm nay được đánh dấu Đang lên.",aiWiderRising:"Tuy vậy, bản quét rộng của DECA có {wider} pocket đang lên.",aiHottestLive:"Nóng nhất trên radar ngày {date}:",aiHottestSnap:"Nóng nhất trong bản chụp ngày {date}:"},
-zh:{heroEyebrow:"DECA Mono · 发现 / 01",stepFind:"发现",stepValidate:"验证",stepBuild:"构建",stepDistribute:"分发",factDayOld:"1 天大",factDaysOld:"{n} 天大",factRank:"{cat} 第 {rank} 名（{kind}）",factFree:"免费",factPaid:"付费",factGrossing:"畅销",verdictMaybe:"也许",verdictLikely:"可能",verdictUnlikely:"不太可能",verdictYes:"是",verdictNo:"否",aiNoRising:"实话实说：今日呈现的 {total} 个赛道尚无一标记为上升。",aiWiderRising:"不过，DECA 的大范围扫描显示有 {wider} 个上升中的 pocket。",aiHottestLive:"{date} 雷达上最热的：",aiHottestSnap:"{date} 快照中最热的："},
-ko:{heroEyebrow:"DECA Mono · 찾기 / 01",stepFind:"찾기",stepValidate:"검증",stepBuild:"구축",stepDistribute:"배포",factDayOld:"1일 됨",factDaysOld:"{n}일 됨",factRank:"{cat} #{rank} {kind}",factFree:"무료",factPaid:"유료",factGrossing:"매출",verdictMaybe:"아마도",verdictLikely:"가능성 높음",verdictUnlikely:"가능성 낮음",verdictYes:"예",verdictNo:"아니요",aiNoRising:"솔직히 말하면, 오늘 표시된 니치 {total}개 중 아직 상승으로 표시된 것은 없습니다.",aiWiderRising:"다만 DECA의 확장 스캔에는 상승 중인 포켓이 {wider}개 있습니다.",aiHottestLive:"{date} 레이더에서 가장 뜨거운 니치:",aiHottestSnap:"{date} 스냅샷에서 가장 뜨거운 니치:"},
-ja:{heroEyebrow:"DECA Mono · 発見 / 01",stepFind:"発見",stepValidate:"検証",stepBuild:"構築",stepDistribute:"配布",factDayOld:"公開 1 日目",factDaysOld:"公開 {n} 日目",factRank:"{cat} #{rank} {kind}",factFree:"無料",factPaid:"有料",factGrossing:"売上",verdictMaybe:"たぶん",verdictLikely:"可能性あり",verdictUnlikely:"可能性低め",verdictYes:"はい",verdictNo:"いいえ",aiNoRising:"正直にお答えします：今日表示された {total} 件のニッチは、まだどれも上昇とマークされていません。",aiWiderRising:"ただし DECA の広域スキャンには上昇中のポケットが {wider} 件あります。",aiHottestLive:"{date} のレーダーで最も熱いもの：",aiHottestSnap:"{date} のスナップショットで最も熱いもの："},
-ru:{heroEyebrow:"DECA Mono · Поиск / 01",stepFind:"ПОИСК",stepValidate:"ПРОВЕРКА",stepBuild:"СБОРКА",stepDistribute:"РАСПРОСТРАНЕНИЕ",factDayOld:"возраст: 1 день",factDaysOld:"возраст: {n} дн.",factRank:"#{rank} {kind} в {cat}",factFree:"бесплатных",factPaid:"платных",factGrossing:"кассовых",verdictMaybe:"возможно",verdictLikely:"вероятно",verdictUnlikely:"маловероятно",verdictYes:"да",verdictNo:"нет",aiNoRising:"Честно: ни одна из {total} ниш дня пока не отмечена как растущая.",aiWiderRising:"При этом в широком скане DECA есть {wider} растущих карманов.",aiHottestLive:"Самые горячие на радаре за {date}:",aiHottestSnap:"Самые горячие в снимке от {date}:"},
-es:{heroEyebrow:"DECA Mono · Encontrar / 01",stepFind:"ENCONTRAR",stepValidate:"VALIDAR",stepBuild:"CONSTRUIR",stepDistribute:"DISTRIBUIR",factDayOld:"1 día de antigüedad",factDaysOld:"{n} días de antigüedad",factRank:"#{rank} {kind} en {cat}",factFree:"gratis",factPaid:"de pago",factGrossing:"en ingresos",verdictMaybe:"quizás",verdictLikely:"probable",verdictUnlikely:"poco probable",verdictYes:"sí",verdictNo:"no",aiNoRising:"Respuesta honesta: ninguno de los {total} nichos de hoy está marcado como en subida todavía.",aiWiderRising:"Eso sí, el escaneo amplio de DECA muestra {wider} bolsillos en subida.",aiHottestLive:"Lo más caliente en el radar del {date}:",aiHottestSnap:"Lo más caliente en la captura del {date}:"},
-pt:{heroEyebrow:"DECA Mono · Encontrar / 01",stepFind:"ENCONTRAR",stepValidate:"VALIDAR",stepBuild:"CONSTRUIR",stepDistribute:"DISTRIBUIR",factDayOld:"1 dia de idade",factDaysOld:"{n} dias de idade",factRank:"#{rank} {kind} em {cat}",factFree:"grátis",factPaid:"pagos",factGrossing:"em receita",verdictMaybe:"talvez",verdictLikely:"provável",verdictUnlikely:"improvável",verdictYes:"sim",verdictNo:"não",aiNoRising:"Resposta honesta: nenhum dos {total} nichos de hoje está marcado como em alta ainda.",aiWiderRising:"Ainda assim, a varredura ampla da DECA mostra {wider} bolsões em alta.",aiHottestLive:"O mais quente no radar de {date}:",aiHottestSnap:"O mais quente na captura de {date}:"},
-tr:{heroEyebrow:"DECA Mono · Bul / 01",stepFind:"BUL",stepValidate:"DOĞRULA",stepBuild:"İNŞA ET",stepDistribute:"DAĞIT",factDayOld:"1 günlük",factDaysOld:"{n} günlük",factRank:"{cat} içinde #{rank} {kind}",factFree:"ücretsiz",factPaid:"ücretli",factGrossing:"hasılat",verdictMaybe:"belki",verdictLikely:"olası",verdictUnlikely:"düşük olasılık",verdictYes:"evet",verdictNo:"hayır",aiNoRising:"Dürüst cevap: bugünün {total} nişinden hiçbiri henüz yükselen olarak işaretlenmedi.",aiWiderRising:"Yine de DECA'nın geniş taramasında yükselen {wider} cep var.",aiHottestLive:"{date} radarındaki en sıcaklar:",aiHottestSnap:"{date} anlık görüntüsündeki en sıcaklar:"}
+en:{heroEyebrow:"DECA Mono · Find / 01",stepFind:"FIND",stepValidate:"VALIDATE",stepBuild:"BUILD",stepDistribute:"DISTRIBUTE",factDayOld:"1 day old",factDaysOld:"{n} days old",factRank:"#{rank} {kind} in {cat}",factFree:"free",factPaid:"paid",factGrossing:"grossing",verdictMaybe:"maybe",verdictLikely:"likely",verdictUnlikely:"unlikely",verdictYes:"yes",verdictNo:"no",aiNoRising:"Honest answer: none of today’s {total} surfaced niches is marked Rising yet.",aiWiderRising:"DECA’s wider scan does show {wider} rising pockets, though.",aiHottestLive:"Hottest on the radar for {date}:",aiHottestSnap:"Hottest in the snapshot from {date}:",lastUpdated:"Last updated {time} · auto-refresh every 5 min",dataDayUpdated:"Updated — data day {date}"},
+vi:{heroEyebrow:"DECA Mono · Tìm / 01",stepFind:"TÌM",stepValidate:"KIỂM CHỨNG",stepBuild:"XÂY",stepDistribute:"PHÂN PHỐI",factDayOld:"1 ngày tuổi",factDaysOld:"{n} ngày tuổi",factRank:"#{rank} {kind} trong {cat}",factFree:"miễn phí",factPaid:"trả phí",factGrossing:"doanh thu",verdictMaybe:"có thể",verdictLikely:"khả thi",verdictUnlikely:"khó khả thi",verdictYes:"có",verdictNo:"không",aiNoRising:"Nói thật: chưa ngách nào trong {total} ngách hôm nay được đánh dấu Đang lên.",aiWiderRising:"Tuy vậy, bản quét rộng của DECA có {wider} pocket đang lên.",aiHottestLive:"Nóng nhất trên radar ngày {date}:",aiHottestSnap:"Nóng nhất trong bản chụp ngày {date}:",lastUpdated:"Cập nhật lần cuối {time} · tự làm mới mỗi 5 phút",dataDayUpdated:"Đã cập nhật — ngày dữ liệu {date}"},
+zh:{heroEyebrow:"DECA Mono · 发现 / 01",stepFind:"发现",stepValidate:"验证",stepBuild:"构建",stepDistribute:"分发",factDayOld:"1 天大",factDaysOld:"{n} 天大",factRank:"{cat} 第 {rank} 名（{kind}）",factFree:"免费",factPaid:"付费",factGrossing:"畅销",verdictMaybe:"也许",verdictLikely:"可能",verdictUnlikely:"不太可能",verdictYes:"是",verdictNo:"否",aiNoRising:"实话实说：今日呈现的 {total} 个赛道尚无一标记为上升。",aiWiderRising:"不过，DECA 的大范围扫描显示有 {wider} 个上升中的 pocket。",aiHottestLive:"{date} 雷达上最热的：",aiHottestSnap:"{date} 快照中最热的：",lastUpdated:"上次更新 {time} · 每 5 分钟自动刷新",dataDayUpdated:"已更新 — 数据日期 {date}"},
+ko:{heroEyebrow:"DECA Mono · 찾기 / 01",stepFind:"찾기",stepValidate:"검증",stepBuild:"구축",stepDistribute:"배포",factDayOld:"1일 됨",factDaysOld:"{n}일 됨",factRank:"{cat} #{rank} {kind}",factFree:"무료",factPaid:"유료",factGrossing:"매출",verdictMaybe:"아마도",verdictLikely:"가능성 높음",verdictUnlikely:"가능성 낮음",verdictYes:"예",verdictNo:"아니요",aiNoRising:"솔직히 말하면, 오늘 표시된 니치 {total}개 중 아직 상승으로 표시된 것은 없습니다.",aiWiderRising:"다만 DECA의 확장 스캔에는 상승 중인 포켓이 {wider}개 있습니다.",aiHottestLive:"{date} 레이더에서 가장 뜨거운 니치:",aiHottestSnap:"{date} 스냅샷에서 가장 뜨거운 니치:",lastUpdated:"마지막 업데이트 {time} · 5분마다 자동 새로고침",dataDayUpdated:"업데이트됨 — 데이터 날짜 {date}"},
+ja:{heroEyebrow:"DECA Mono · 発見 / 01",stepFind:"発見",stepValidate:"検証",stepBuild:"構築",stepDistribute:"配布",factDayOld:"公開 1 日目",factDaysOld:"公開 {n} 日目",factRank:"{cat} #{rank} {kind}",factFree:"無料",factPaid:"有料",factGrossing:"売上",verdictMaybe:"たぶん",verdictLikely:"可能性あり",verdictUnlikely:"可能性低め",verdictYes:"はい",verdictNo:"いいえ",aiNoRising:"正直にお答えします：今日表示された {total} 件のニッチは、まだどれも上昇とマークされていません。",aiWiderRising:"ただし DECA の広域スキャンには上昇中のポケットが {wider} 件あります。",aiHottestLive:"{date} のレーダーで最も熱いもの：",aiHottestSnap:"{date} のスナップショットで最も熱いもの：",lastUpdated:"最終更新 {time} · 5分ごとに自動更新",dataDayUpdated:"更新しました — データ日 {date}"},
+ru:{heroEyebrow:"DECA Mono · Поиск / 01",stepFind:"ПОИСК",stepValidate:"ПРОВЕРКА",stepBuild:"СБОРКА",stepDistribute:"РАСПРОСТРАНЕНИЕ",factDayOld:"возраст: 1 день",factDaysOld:"возраст: {n} дн.",factRank:"#{rank} {kind} в {cat}",factFree:"бесплатных",factPaid:"платных",factGrossing:"кассовых",verdictMaybe:"возможно",verdictLikely:"вероятно",verdictUnlikely:"маловероятно",verdictYes:"да",verdictNo:"нет",aiNoRising:"Честно: ни одна из {total} ниш дня пока не отмечена как растущая.",aiWiderRising:"При этом в широком скане DECA есть {wider} растущих карманов.",aiHottestLive:"Самые горячие на радаре за {date}:",aiHottestSnap:"Самые горячие в снимке от {date}:",lastUpdated:"Обновлено в {time} · автообновление каждые 5 мин",dataDayUpdated:"Обновлено — день данных {date}"},
+es:{heroEyebrow:"DECA Mono · Encontrar / 01",stepFind:"ENCONTRAR",stepValidate:"VALIDAR",stepBuild:"CONSTRUIR",stepDistribute:"DISTRIBUIR",factDayOld:"1 día de antigüedad",factDaysOld:"{n} días de antigüedad",factRank:"#{rank} {kind} en {cat}",factFree:"gratis",factPaid:"de pago",factGrossing:"en ingresos",verdictMaybe:"quizás",verdictLikely:"probable",verdictUnlikely:"poco probable",verdictYes:"sí",verdictNo:"no",aiNoRising:"Respuesta honesta: ninguno de los {total} nichos de hoy está marcado como en subida todavía.",aiWiderRising:"Eso sí, el escaneo amplio de DECA muestra {wider} bolsillos en subida.",aiHottestLive:"Lo más caliente en el radar del {date}:",aiHottestSnap:"Lo más caliente en la captura del {date}:",lastUpdated:"Última actualización {time} · se actualiza cada 5 min",dataDayUpdated:"Actualizado — día de datos {date}"},
+pt:{heroEyebrow:"DECA Mono · Encontrar / 01",stepFind:"ENCONTRAR",stepValidate:"VALIDAR",stepBuild:"CONSTRUIR",stepDistribute:"DISTRIBUIR",factDayOld:"1 dia de idade",factDaysOld:"{n} dias de idade",factRank:"#{rank} {kind} em {cat}",factFree:"grátis",factPaid:"pagos",factGrossing:"em receita",verdictMaybe:"talvez",verdictLikely:"provável",verdictUnlikely:"improvável",verdictYes:"sim",verdictNo:"não",aiNoRising:"Resposta honesta: nenhum dos {total} nichos de hoje está marcado como em alta ainda.",aiWiderRising:"Ainda assim, a varredura ampla da DECA mostra {wider} bolsões em alta.",aiHottestLive:"O mais quente no radar de {date}:",aiHottestSnap:"O mais quente na captura de {date}:",lastUpdated:"Última atualização {time} · atualiza a cada 5 min",dataDayUpdated:"Atualizado — dia dos dados {date}"},
+tr:{heroEyebrow:"DECA Mono · Bul / 01",stepFind:"BUL",stepValidate:"DOĞRULA",stepBuild:"İNŞA ET",stepDistribute:"DAĞIT",factDayOld:"1 günlük",factDaysOld:"{n} günlük",factRank:"{cat} içinde #{rank} {kind}",factFree:"ücretsiz",factPaid:"ücretli",factGrossing:"hasılat",verdictMaybe:"belki",verdictLikely:"olası",verdictUnlikely:"düşük olasılık",verdictYes:"evet",verdictNo:"hayır",aiNoRising:"Dürüst cevap: bugünün {total} nişinden hiçbiri henüz yükselen olarak işaretlenmedi.",aiWiderRising:"Yine de DECA'nın geniş taramasında yükselen {wider} cep var.",aiHottestLive:"{date} radarındaki en sıcaklar:",aiHottestSnap:"{date} anlık görüntüsündeki en sıcaklar:",lastUpdated:"Son güncelleme {time} · her 5 dakikada bir yenilenir",dataDayUpdated:"Güncellendi — veri günü {date}"}
 };
 Object.keys(UI_I18N).forEach(function(code){
   if (!I18N[code]) return;
@@ -1700,15 +1718,34 @@ function renderIdeas(ideas){
   wrap.innerHTML = ideas.map(ideaRow).join("");
 }
 
-/* ---------- data ---------- */
+/* ---------- data (live, auto-refreshing) ---------- */
 var lastData = null;
+var lastUpdatedAt = null;   /* time of the last successful live fetch */
+var statsShown = false;     /* count-up runs once; refreshes set numbers in place */
+function renderUpdatedLine(){
+  var el = document.getElementById("updated-line");
+  if (!el) return;
+  if (!lastUpdatedAt){ el.textContent = ""; return; }
+  var time = new Date(lastUpdatedAt).toLocaleTimeString(langMeta().locale,
+    {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  el.textContent = t("lastUpdated", {time:time});
+}
 function applyData(signals, ideas, isLive){
   lastData = {signals:signals, ideas:ideas, isLive:isLive};
   var read = signals.read || {};
-  countUp(document.getElementById("stat-apps"), read.apps);
-  countUp(document.getElementById("stat-charts"), read.charts);
-  countUp(document.getElementById("stat-pockets"), read.pockets);
-  countUp(document.getElementById("stat-rising"), read.rising);
+  if (statsShown){
+    document.getElementById("stat-apps").textContent = fmt(read.apps);
+    document.getElementById("stat-charts").textContent = fmt(read.charts);
+    document.getElementById("stat-pockets").textContent = fmt(read.pockets);
+    document.getElementById("stat-rising").textContent = fmt(read.rising);
+  } else {
+    statsShown = true;
+    countUp(document.getElementById("stat-apps"), read.apps);
+    countUp(document.getElementById("stat-charts"), read.charts);
+    countUp(document.getElementById("stat-pockets"), read.pockets);
+    countUp(document.getElementById("stat-rising"), read.rising);
+  }
+  renderUpdatedLine();
   document.getElementById("dataline").innerHTML =
     '<span class="dot' + (isLive ? "" : " snapshot") + '"></span>' +
     t(isLive ? "datalineLive" : "datalineSnapshot", {date:esc(prettyDay(signals.day))});
@@ -1748,14 +1785,74 @@ function applyData(signals, ideas, isLive){
 }
 
 function fetchJson(url){
-  return fetch(url, {headers:{Accept:"application/json"}}).then(function(r){
+  return fetch(url, {headers:{Accept:"application/json"}, cache:"no-store"}).then(function(r){
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   });
 }
-Promise.all([fetchJson(SIGNALS_URL), fetchJson(IDEAS_URL)])
-  .then(function(res){ applyData(res[0], res[1], true); })
-  .catch(function(){ applyData(SNAPSHOT.signals, SNAPSHOT.ideas, false); });
+
+/* Keep the DECA data current while the page stays open: refetch every
+   5 minutes while the tab is visible, and immediately on return to the
+   tab when the last attempt is over a minute old. The dataset can roll
+   to a new day mid-session, so requests are cache-busted and a day
+   change is announced with a small toast. A failed refresh keeps the
+   last good data on screen and simply retries next cycle. */
+var REFRESH_MS = 5 * 60 * 1000;
+var fetchInFlight = false;
+var lastAttemptAt = 0;
+var toastTimer = null;
+function showDataToast(day){
+  var toast = document.getElementById("data-toast");
+  if (!toast) return;
+  document.getElementById("data-toast-text").textContent =
+    t("dataDayUpdated", {date:prettyDay(day)});
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.hidden = true; }, 6500);
+}
+document.getElementById("data-toast").addEventListener("click", function(){
+  clearTimeout(toastTimer);
+  this.hidden = true;
+});
+function fetchData(){
+  if (fetchInFlight) return;
+  fetchInFlight = true;
+  lastAttemptAt = Date.now();
+  var bust = "?t=" + lastAttemptAt; /* never let a cache serve a stale day */
+  Promise.all([fetchJson(SIGNALS_URL + bust), fetchJson(IDEAS_URL + bust)])
+    .then(function(res){
+      var signals = res[0], ideas = res[1];
+      if (!signals || !signals.day || !Array.isArray(signals.signals) ||
+          !ideas || !Array.isArray(ideas.ideas))
+        throw new Error("unexpected API shape");
+      var prevDay = lastData ? lastData.signals.day : null;
+      lastUpdatedAt = Date.now();
+      /* Re-render in place: language, theme, heat filter, checker inputs
+         and scroll position are all left exactly as the visitor set them. */
+      var y = window.scrollY;
+      applyData(signals, ideas, true);
+      if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+      if (prevDay && prevDay !== signals.day) showDataToast(signals.day);
+    })
+    .catch(function(){
+      /* First load with no live data: dated snapshot. Later failures keep
+         showing the last good data — never blank, never invented. */
+      if (!lastData) applyData(SNAPSHOT.signals, SNAPSHOT.ideas, false);
+    })
+    .then(function(){ fetchInFlight = false; });
+}
+function maybeRefresh(){
+  if (Date.now() - lastAttemptAt > 60 * 1000) fetchData();
+}
+fetchData();
+setInterval(function(){
+  if (document.visibilityState === "visible") fetchData();
+}, REFRESH_MS);
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible") maybeRefresh();
+});
+window.addEventListener("focus", maybeRefresh);
+window.addEventListener("online", maybeRefresh);
 
 /* ---------- pass line checker (sliders + inputs synced) ---------- */
 var impEl = document.getElementById("impressions");
