@@ -77,11 +77,11 @@ p,.lede,.tagline,.card>p,.idea p,.smallprint{text-wrap:pretty}
   padding:10px 16px;background:rgba(5,11,36,.82);backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);min-height:44px}
-.mark{flex:none;min-width:64px;height:38px;padding:0 13px;display:grid;place-items:center;color:#fff;
-  font-family:var(--font-display);font-weight:800;font-size:1rem;line-height:1;letter-spacing:-.025em;text-align:center;white-space:nowrap;
+.mark{flex:none;width:44px;height:44px;display:grid;place-items:center;color:#fff;
+  font-family:var(--font-display);font-weight:800;font-size:.95rem;line-height:.95;letter-spacing:-.02em;text-align:center;
   background:linear-gradient(145deg,var(--blue-bright),var(--blue) 60%,#173a9e);
-  border-radius:12px;
-  box-shadow:0 0 24px rgba(77,123,255,.5),inset 0 1px 0 rgba(255,255,255,.32)}
+  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+  filter:drop-shadow(0 0 14px rgba(77,123,255,.5))}
 .brand b{font-size:1.14rem;font-weight:700;letter-spacing:-.022em;display:block;line-height:1.02}
 .brand>span:not(.mark)>span{display:block;margin-top:3px;font-family:var(--font-mono);font-size:.6rem;font-weight:600;letter-spacing:.24em;color:var(--faint);text-transform:uppercase}
 .topbar .spacer{flex:1}
@@ -469,7 +469,7 @@ footer .footer-credit{font-size:.88rem;margin:0 0 14px}
 
 <header class="topbar">
   <a class="brand" href="#radar" aria-label="Niche Radar home">
-    <span class="mark" aria-hidden="true">deca</span>
+    <span class="mark" aria-hidden="true">de<br>ca</span>
     <span><b>Niche Radar</b><span>Powered by DECA</span></span>
   </a>
   <span class="spacer"></span>
@@ -480,7 +480,7 @@ footer .footer-credit{font-size:.88rem;margin:0 0 14px}
 
   <aside class="sidebar" aria-label="Page navigation">
     <a class="brand" href="#radar" aria-label="Niche Radar home">
-      <span class="mark" aria-hidden="true">deca</span>
+      <span class="mark" aria-hidden="true">de<br>ca</span>
       <span><b>Niche Radar</b><span>Powered by DECA</span></span>
     </a>
     <nav class="side-nav" id="side-nav" aria-label="Sections">
