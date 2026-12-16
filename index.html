@@ -479,6 +479,13 @@ footer .footer-credit{font-size:.88rem;margin:22px 0 6px}
   background:linear-gradient(270deg,var(--cyan-dim),transparent)}
 .closing h2{font-size:clamp(2.25rem,5.6vw,3.5rem);margin:0 0 16px;color:#fff}
 .closing-lede{color:#c3d2ff;font-size:1.05rem;line-height:1.68;max-width:38em;margin:0 auto}
+.closing-views{display:inline-flex;align-items:center;gap:8px;margin:22px auto 0;
+  font-family:var(--font-mono);font-size:.78rem;font-weight:600;letter-spacing:.04em;color:#cfe0ff;
+  border:1px solid rgba(120,180,255,.35);background:rgba(255,255,255,.07);
+  padding:7px 14px;border-radius:999px;font-variant-numeric:tabular-nums}
+.closing-views[hidden]{display:none}
+.closing-views svg{width:16px;height:16px;flex:none;color:var(--cyan)}
+.closing-views b{color:#fff;font-weight:700}
 .closing-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
 .closing-cta .btn{min-height:54px;text-align:center}
 .closing .btn-solid{background:#fff;color:#0a1a52;
@@ -897,6 +904,10 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
         <p class="eyebrow" data-i18n="closingEyebrow">06 — The test is live</p>
         <h2 id="closing-h" data-i18n-html="closingHHtml">The test is live. <span class="grad">Be counted.</span></h2>
         <p class="closing-lede" data-i18n="closingLede">Pass line set before the test: 20 signups per 1,000 impressions. Every signup moves the number — yours counts.</p>
+        <p class="closing-views" id="views-chip" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span><b id="views-count"></b> <span data-i18n="viewsCounted">views counted</span></span>
+        </p>
         <div class="closing-cta">
           <a class="btn btn-solid" href="https://docs.google.com/forms/d/e/1FAIpQLSfShPfx0-4DTmkXbOvRygtguNZnq-A4sxpl9NMIeJlmGoMiEw/viewform" target="_blank" rel="noopener" data-i18n="signupBtn">Sign up for daily alerts</a>
           <a class="btn btn-ghost" href="https://github.com/Tuandeptrai999/niche-radar" target="_blank" rel="noopener"><span data-i18n="s3l">View the code</span> <span aria-hidden="true">↗</span></a>
@@ -966,7 +977,7 @@ s1h:"See what’s moving",s1p:"DECA’s engine reads the store charts, reviews a
 s2h:"Set the line first",s2pHtml:"The pass line is set before any test: <strong>20 signups per 1,000 impressions</strong>. Below the line, it does not get built — the number decides.",s2l:"Try the checker",
 s3h:"Build in the open",s3p:"A working demo, built in the open on DECA’s public agent API. Code on GitHub, signups counted for real.",s3l:"View the code",
 s4h:"Ship the signal daily",s4p:"One signal a day for indie builders who would rather build what people already want.",s4l:"Get the daily signal",
-footerCreditHtml:"<strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — The test is live",closingHHtml:"The test is live. <span class=\"grad\">Be counted.</span>",closingLede:"Pass line set before the test: 20 signups per 1,000 impressions. Every signup moves the number — yours counts.",closingShare:"Share on X",footerSource:"Data: DECA public agent API (niches + ideas), refreshed daily.",
+footerCreditHtml:"<strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — The test is live",closingHHtml:"The test is live. <span class=\"grad\">Be counted.</span>",closingLede:"Pass line set before the test: 20 signups per 1,000 impressions. Every signup moves the number — yours counts.",closingShare:"Share on X",viewsCounted:"views counted",footerSource:"Data: DECA public agent API (niches + ideas), refreshed daily.",
 loadNichesH:"Scanning the charts…",loadNichesBody:"Reading today’s scan from DECA.",loadIdeasH:"Drafting ideas…",loadIdeasBody:"Reading today’s ideas from DECA.",
 nicheEmptyH:"No {heat} niches today.",nicheEmptyBody:"The radar found none in this band — check another heat, or come back tomorrow.",peopleWant:"People want",ideasDrafted:"{n} ideas drafted",ideaDrafted:"1 idea drafted",noIdeasYet:"No ideas yet",seeBoard:"See on DECA Board ↗",charting:"charting",
 heatRising:"Rising",heatSteady:"Steady",heatQuiet:"Quiet",
@@ -985,7 +996,7 @@ s1h:"Thấy điều đang chuyển động",s1p:"Engine của DECA đọc biểu
 s2h:"Đặt vạch trước",s2pHtml:"Pass line được đặt trước mọi test: <strong>20 đăng ký trên 1.000 lượt hiển thị</strong>. Dưới vạch, nó không được xây — con số quyết định.",s2l:"Thử công cụ kiểm tra",
 s3h:"Xây công khai",s3p:"Một bản demo chạy thật, xây công khai trên API agent công khai của DECA. Code trên GitHub, đăng ký đếm thật.",s3l:"Xem code",
 s4h:"Gửi tín hiệu mỗi ngày",s4p:"Một tín hiệu mỗi ngày cho indie builder muốn xây thứ mọi người đã cần.",s4l:"Nhận tín hiệu mỗi ngày",
-footerCreditHtml:"<strong>Xây dựng bởi Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — Test đang chạy thật",closingHHtml:"Test đang chạy thật. <span class=\"grad\">Hãy được tính.</span>",closingLede:"Pass line đặt trước test: 20 đăng ký trên 1.000 lượt hiển thị. Mỗi đăng ký đều làm con số nhích lên — đăng ký của bạn cũng vậy.",closingShare:"Chia sẻ lên X",footerSource:"Dữ liệu: API agent công khai của DECA (ngách + ý tưởng), cập nhật hằng ngày.",
+footerCreditHtml:"<strong>Xây dựng bởi Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — Test đang chạy thật",closingHHtml:"Test đang chạy thật. <span class=\"grad\">Hãy được tính.</span>",closingLede:"Pass line đặt trước test: 20 đăng ký trên 1.000 lượt hiển thị. Mỗi đăng ký đều làm con số nhích lên — đăng ký của bạn cũng vậy.",closingShare:"Chia sẻ lên X",viewsCounted:"lượt xem đã đếm",footerSource:"Dữ liệu: API agent công khai của DECA (ngách + ý tưởng), cập nhật hằng ngày.",
 loadNichesH:"Đang quét biểu đồ…",loadNichesBody:"Đang đọc bản quét hôm nay từ DECA.",loadIdeasH:"Đang phác thảo ý tưởng…",loadIdeasBody:"Đang đọc ý tưởng hôm nay từ DECA.",
 nicheEmptyH:"Hôm nay không có ngách {heat}.",nicheEmptyBody:"Radar không tìm thấy ngách nào ở mức này — thử mức khác, hoặc quay lại ngày mai.",peopleWant:"Mọi người mong muốn",ideasDrafted:"{n} ý tưởng đã phác thảo",ideaDrafted:"1 ý tưởng đã phác thảo",noIdeasYet:"Chưa có ý tưởng",seeBoard:"Xem trên DECA Board ↗",charting:"đang lên biểu đồ",
 heatRising:"Đang lên",heatSteady:"Ổn định",heatQuiet:"Yên ắng",
@@ -1004,7 +1015,7 @@ s1h:"发现变动",s1p:"DECA 引擎每天读取商店榜单、评价与搜索。
 s2h:"先定线",s2pHtml:"达标线在任何测试前定好：<strong>每 1,000 次展示 20 个注册</strong>。低于此线，就不做 — 数字说了算。",s2l:"试试检查器",
 s3h:"公开构建",s3p:"一个可运行的演示，基于 DECA 公开 agent API 公开构建。代码在 GitHub，注册数真实统计。",s3l:"查看代码",
 s4h:"每日发送信号",s4p:"每天一个信号，给想做人们已经需要的东西的独立开发者。",s4l:"获取每日信号",
-footerCreditHtml:"<strong>由 Tuna (@Tuna_bbh) 构建，DECA Level 5 Voice。</strong>",closingEyebrow:"06 — 测试正在进行",closingHHtml:"测试正在进行。<span class=\"grad\">算你一个。</span>",closingLede:"达标线在测试前已定好：每 1,000 次展示 20 个注册。每一个注册都会推动这个数字 — 你的也算。",closingShare:"分享到 X",footerSource:"数据：DECA 公开 agent API（赛道 + 创意），每日刷新。",
+footerCreditHtml:"<strong>由 Tuna (@Tuna_bbh) 构建，DECA Level 5 Voice。</strong>",closingEyebrow:"06 — 测试正在进行",closingHHtml:"测试正在进行。<span class=\"grad\">算你一个。</span>",closingLede:"达标线在测试前已定好：每 1,000 次展示 20 个注册。每一个注册都会推动这个数字 — 你的也算。",closingShare:"分享到 X",viewsCounted:"次页面浏览已计数",footerSource:"数据：DECA 公开 agent API（赛道 + 创意），每日刷新。",
 loadNichesH:"正在扫描榜单…",loadNichesBody:"正在读取 DECA 今日扫描。",loadIdeasH:"正在拟定创意…",loadIdeasBody:"正在读取 DECA 今日创意。",
 nicheEmptyH:"今日没有{heat}赛道。",nicheEmptyBody:"雷达在此区间未发现赛道 — 试试其他热度，或明天再来。",peopleWant:"人们想要",ideasDrafted:"已拟定 {n} 个创意",ideaDrafted:"已拟定 1 个创意",noIdeasYet:"尚无创意",seeBoard:"在 DECA Board 查看 ↗",charting:"上榜中",
 heatRising:"上升中",heatSteady:"稳定",heatQuiet:"平静",
@@ -1023,7 +1034,7 @@ s1h:"움직임을 보다",s1p:"DECA 엔진은 매일 스토어 차트, 리뷰, �
 s2h:"기준선을 먼저 정하다",s2pHtml:"패스라인은 어떤 테스트보다 먼저 정합니다: <strong>노출 1,000회당 가입 20건</strong>. 기준선 아래면 만들지 않습니다 — 숫자가 결정합니다.",s2l:"체커 사용해보기",
 s3h:"공개적으로 만들다",s3p:"DECA 공개 에이전트 API 위에 공개적으로 만든 작동하는 데모입니다. 코드는 GitHub에, 가입은 실제로 셉니다.",s3l:"코드 보기",
 s4h:"매일 신호 보내기",s4p:"사람들이 이미 원하는 것을 만들고 싶은 인디 빌더를 위한 하루 하나의 신호입니다.",s4l:"매일 신호 받기",
-footerCreditHtml:"<strong>Tuna (@Tuna_bbh) 제작, DECA Level 5 Voice.</strong>",closingEyebrow:"06 — 테스트 진행 중",closingHHtml:"테스트가 진행 중입니다. <span class=\"grad\">당신도 포함되세요.</span>",closingLede:"패스라인은 테스트 전에 정해졌습니다: 노출 1,000회당 가입 20건. 가입 하나하나가 숫자를 움직입니다 — 당신의 가입도 마찬가지입니다.",closingShare:"X에 공유",footerSource:"데이터: DECA 공개 에이전트 API(니치 + 아이디어), 매일 갱신.",
+footerCreditHtml:"<strong>Tuna (@Tuna_bbh) 제작, DECA Level 5 Voice.</strong>",closingEyebrow:"06 — 테스트 진행 중",closingHHtml:"테스트가 진행 중입니다. <span class=\"grad\">당신도 포함되세요.</span>",closingLede:"패스라인은 테스트 전에 정해졌습니다: 노출 1,000회당 가입 20건. 가입 하나하나가 숫자를 움직입니다 — 당신의 가입도 마찬가지입니다.",closingShare:"X에 공유",viewsCounted:"회 조회 집계됨",footerSource:"데이터: DECA 공개 에이전트 API(니치 + 아이디어), 매일 갱신.",
 loadNichesH:"차트 스캔 중…",loadNichesBody:"DECA에서 오늘의 스캔을 읽는 중입니다.",loadIdeasH:"아이디어 초안 중…",loadIdeasBody:"DECA에서 오늘의 아이디어를 읽는 중입니다.",
 nicheEmptyH:"오늘은 {heat} 니치가 없습니다.",nicheEmptyBody:"레이더가 이 구간에서 찾지 못했습니다 — 다른 열기를 보거나 내일 다시 오세요.",peopleWant:"사람들이 원하는 것",ideasDrafted:"아이디어 {n}개 초안됨",ideaDrafted:"아이디어 1개 초안됨",noIdeasYet:"아직 아이디어 없음",seeBoard:"DECA Board에서 보기 ↗",charting:"차트 진입",
 heatRising:"상승",heatSteady:"안정",heatQuiet:"조용",
@@ -1042,7 +1053,7 @@ s1h:"動きを見る",s1p:"DECA エンジンは毎日ストアのチャート、
 s2h:"まずラインを決める",s2pHtml:"合格ラインはどんなテストよりも前に決めます：<strong>1,000 インプレッションあたり登録 20 件</strong>。ライン以下なら作りません — 数字が決めます。",s2l:"チェッカーを試す",
 s3h:"オープンに作る",s3p:"DECA 公開エージェント API の上にオープンに構築された、動作するデモ。コードは GitHub に、登録は実際に数えます。",s3l:"コードを見る",
 s4h:"毎日シグナルを届ける",s4p:"人々がすでに欲しがっているものを作りたいインディービルダーのために、1 日 1 つのシグナルを。",s4l:"毎日のシグナルを受け取る",
-footerCreditHtml:"<strong>Tuna (@Tuna_bbh) が構築、DECA Level 5 Voice。</strong>",closingEyebrow:"06 — テスト実施中",closingHHtml:"テストは実施中。<span class=\"grad\">あなたも数に入ろう。</span>",closingLede:"合格ラインはテスト前に決定済み：1,000 インプレッションあたり登録 20 件。登録のひとつひとつが数字を動かします — あなたの登録も。",closingShare:"X でシェア",footerSource:"データ：DECA 公開エージェント API（ニッチ + アイデア）、毎日更新。",
+footerCreditHtml:"<strong>Tuna (@Tuna_bbh) が構築、DECA Level 5 Voice。</strong>",closingEyebrow:"06 — テスト実施中",closingHHtml:"テストは実施中。<span class=\"grad\">あなたも数に入ろう。</span>",closingLede:"合格ラインはテスト前に決定済み：1,000 インプレッションあたり登録 20 件。登録のひとつひとつが数字を動かします — あなたの登録も。",closingShare:"X でシェア",viewsCounted:"回の閲覧をカウント済み",footerSource:"データ：DECA 公開エージェント API（ニッチ + アイデア）、毎日更新。",
 loadNichesH:"チャートをスキャン中…",loadNichesBody:"DECA から今日のスキャンを読み取り中。",loadIdeasH:"アイデアを起案中…",loadIdeasBody:"DECA から今日のアイデアを読み取り中。",
 nicheEmptyH:"今日は{heat}ニッチがありません。",nicheEmptyBody:"レーダーはこの帯域で何も見つけませんでした — 別の熱さを見るか、明日また来てください。",peopleWant:"人々が求めているもの",ideasDrafted:"アイデア {n} 件起案済み",ideaDrafted:"アイデア 1 件起案済み",noIdeasYet:"まだアイデアなし",seeBoard:"DECA Board で見る ↗",charting:"チャート入り",
 heatRising:"上昇",heatSteady:"安定",heatQuiet:"静か",
@@ -1061,7 +1072,7 @@ s1h:"Видеть движение",s1p:"Движок DECA каждый день
 s2h:"Сначала задать порог",s2pHtml:"Порог задаётся до любого теста: <strong>20 регистраций на 1 000 показов</strong>. Ниже порога не строится — решает цифра.",s2l:"Попробовать проверку",
 s3h:"Строить открыто",s3p:"Рабочее демо, построенное открыто на публичном агентном API DECA. Код на GitHub, регистрации считаются по-настоящему.",s3l:"Смотреть код",
 s4h:"Отправлять сигнал ежедневно",s4p:"Один сигнал в день для инди-билдеров, которые хотят строить то, что людям уже нужно.",s4l:"Получать ежедневный сигнал",
-footerCreditHtml:"<strong>Сделал Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — Тест уже идёт",closingHHtml:"Тест уже идёт. <span class=\"grad\">Стань частью цифры.</span>",closingLede:"Порог задан до теста: 20 регистраций на 1 000 показов. Каждая регистрация двигает цифру — твоя тоже.",closingShare:"Поделиться в X",footerSource:"Данные: публичный агентный API DECA (ниши + идеи), обновляется ежедневно.",
+footerCreditHtml:"<strong>Сделал Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — Тест уже идёт",closingHHtml:"Тест уже идёт. <span class=\"grad\">Стань частью цифры.</span>",closingLede:"Порог задан до теста: 20 регистраций на 1 000 показов. Каждая регистрация двигает цифру — твоя тоже.",closingShare:"Поделиться в X",viewsCounted:"просмотров засчитано",footerSource:"Данные: публичный агентный API DECA (ниши + идеи), обновляется ежедневно.",
 loadNichesH:"Сканируем чарты…",loadNichesBody:"Читаем сегодняшний скан из DECA.",loadIdeasH:"Составляем идеи…",loadIdeasBody:"Читаем сегодняшние идеи из DECA.",
 nicheEmptyH:"Сегодня нет ниш «{heat}».",nicheEmptyBody:"Радар ничего не нашёл в этом диапазоне — посмотрите другую температуру или вернитесь завтра.",peopleWant:"Люди хотят",ideasDrafted:"Составлено идей: {n}",ideaDrafted:"Составлена 1 идея",noIdeasYet:"Идей пока нет",seeBoard:"Смотреть на DECA Board ↗",charting:"в чартах",
 heatRising:"Растёт",heatSteady:"Стабильно",heatQuiet:"Тихо",
@@ -1080,7 +1091,7 @@ s1h:"Ver qué se mueve",s1p:"El motor de DECA lee cada día los gráficos de las
 s2h:"Fijar la línea primero",s2pHtml:"La línea se fija antes de cualquier prueba: <strong>20 registros por 1.000 impresiones</strong>. Por debajo de la línea, no se construye — decide el número.",s2l:"Prueba el verificador",
 s3h:"Construir en abierto",s3p:"Una demo funcional, construida en abierto sobre la API pública de agentes de DECA. Código en GitHub, registros contados de verdad.",s3l:"Ver el código",
 s4h:"Enviar la señal a diario",s4p:"Una señal al día para builders indie que prefieren construir lo que la gente ya quiere.",s4l:"Recibe la señal diaria",
-footerCreditHtml:"<strong>Creado por Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — La prueba está en vivo",closingHHtml:"La prueba está en vivo. <span class=\"grad\">Cuenta tú también.</span>",closingLede:"Línea fijada antes de la prueba: 20 registros por 1.000 impresiones. Cada registro mueve el número — el tuyo también cuenta.",closingShare:"Compartir en X",footerSource:"Datos: API pública de agentes de DECA (nichos + ideas), actualizada a diario.",
+footerCreditHtml:"<strong>Creado por Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — La prueba está en vivo",closingHHtml:"La prueba está en vivo. <span class=\"grad\">Cuenta tú también.</span>",closingLede:"Línea fijada antes de la prueba: 20 registros por 1.000 impresiones. Cada registro mueve el número — el tuyo también cuenta.",closingShare:"Compartir en X",viewsCounted:"visitas contadas",footerSource:"Datos: API pública de agentes de DECA (nichos + ideas), actualizada a diario.",
 loadNichesH:"Escaneando los gráficos…",loadNichesBody:"Leyendo el escaneo de hoy de DECA.",loadIdeasH:"Redactando ideas…",loadIdeasBody:"Leyendo las ideas de hoy de DECA.",
 nicheEmptyH:"Hoy no hay nichos {heat}.",nicheEmptyBody:"El radar no encontró ninguno en esta banda — prueba otro calor o vuelve mañana.",peopleWant:"La gente quiere",ideasDrafted:"{n} ideas redactadas",ideaDrafted:"1 idea redactada",noIdeasYet:"Aún sin ideas",seeBoard:"Ver en DECA Board ↗",charting:"en gráficos",
 heatRising:"Subiendo",heatSteady:"Estable",heatQuiet:"Tranquilo",
@@ -1099,7 +1110,7 @@ s1h:"Ver o que se move",s1p:"O motor da DECA lê todos os dias os gráficos das 
 s2h:"Definir a linha primeiro",s2pHtml:"A linha é definida antes de qualquer teste: <strong>20 cadastros por 1.000 impressões</strong>. Abaixo da linha, não se constrói — o número decide.",s2l:"Teste o verificador",
 s3h:"Construir em aberto",s3p:"Uma demo funcional, construída em aberto sobre a API pública de agentes da DECA. Código no GitHub, cadastros contados de verdade.",s3l:"Ver o código",
 s4h:"Enviar o sinal diariamente",s4p:"Um sinal por dia para builders indie que preferem construir o que as pessoas já querem.",s4l:"Receba o sinal diário",
-footerCreditHtml:"<strong>Criado por Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — O teste está no ar",closingHHtml:"O teste está no ar. <span class=\"grad\">Faça parte do número.</span>",closingLede:"Linha definida antes do teste: 20 cadastros por 1.000 impressões. Cada cadastro move o número — o seu também conta.",closingShare:"Compartilhar no X",footerSource:"Dados: API pública de agentes da DECA (nichos + ideias), atualizada diariamente.",
+footerCreditHtml:"<strong>Criado por Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",closingEyebrow:"06 — O teste está no ar",closingHHtml:"O teste está no ar. <span class=\"grad\">Faça parte do número.</span>",closingLede:"Linha definida antes do teste: 20 cadastros por 1.000 impressões. Cada cadastro move o número — o seu também conta.",closingShare:"Compartilhar no X",viewsCounted:"visualizações contadas",footerSource:"Dados: API pública de agentes da DECA (nichos + ideias), atualizada diariamente.",
 loadNichesH:"Varrendo os gráficos…",loadNichesBody:"Lendo a varredura de hoje da DECA.",loadIdeasH:"Rascunhando ideias…",loadIdeasBody:"Lendo as ideias de hoje da DECA.",
 nicheEmptyH:"Hoje não há nichos {heat}.",nicheEmptyBody:"O radar não achou nenhum nesta faixa — tente outro calor ou volte amanhã.",peopleWant:"As pessoas querem",ideasDrafted:"{n} ideias rascunhadas",ideaDrafted:"1 ideia rascunhada",noIdeasYet:"Ainda sem ideias",seeBoard:"Ver no DECA Board ↗",charting:"nos gráficos",
 heatRising:"Subindo",heatSteady:"Estável",heatQuiet:"Calmo",
@@ -1118,7 +1129,7 @@ s1h:"Hareketi gör",s1p:"DECA motoru her gün mağaza grafiklerini, yorumları v
 s2h:"Önce barajı koy",s2pHtml:"Baraj her testten önce konur: <strong>1.000 gösterimde 20 kayıt</strong>. Barajın altındaysa yapılmaz — sayı karar verir.",s2l:"Kontrol aracını dene",
 s3h:"Açıkta inşa et",s3p:"DECA'nın herkese açık ajan API'si üzerinde açıkta inşa edilmiş, çalışan bir demo. Kod GitHub'da, kayıtlar gerçekten sayılıyor.",s3l:"Kodu gör",
 s4h:"Sinyali her gün gönder",s4p:"İnsanların zaten istediği şeyi yapmayı tercih eden bağımsız builder'lar için günde bir sinyal.",s4l:"Günlük sinyali al",
-footerCreditHtml:"<strong>Tuna (@Tuna_bbh) yaptı, DECA Level 5 Voice.</strong>",closingEyebrow:"06 — Test yayında",closingHHtml:"Test yayında. <span class=\"grad\">Sen de sayıl.</span>",closingLede:"Baraj testten önce kondu: 1.000 gösterimde 20 kayıt. Her kayıt sayıyı hareket ettirir — seninki de sayılır.",closingShare:"X'te paylaş",footerSource:"Veri: DECA herkese açık ajan API'si (nişler + fikirler), her gün yenilenir.",
+footerCreditHtml:"<strong>Tuna (@Tuna_bbh) yaptı, DECA Level 5 Voice.</strong>",closingEyebrow:"06 — Test yayında",closingHHtml:"Test yayında. <span class=\"grad\">Sen de sayıl.</span>",closingLede:"Baraj testten önce kondu: 1.000 gösterimde 20 kayıt. Her kayıt sayıyı hareket ettirir — seninki de sayılır.",closingShare:"X'te paylaş",viewsCounted:"görüntülenme sayıldı",footerSource:"Veri: DECA herkese açık ajan API'si (nişler + fikirler), her gün yenilenir.",
 loadNichesH:"Grafikler taranıyor…",loadNichesBody:"Bugünün taraması DECA'dan okunuyor.",loadIdeasH:"Fikirler taslaklanıyor…",loadIdeasBody:"Bugünün fikirleri DECA'dan okunuyor.",
 nicheEmptyH:"Bugün {heat} niş yok.",nicheEmptyBody:"Radar bu aralıkta bulamadı — başka bir sıcaklık deneyin veya yarın gelin.",peopleWant:"İnsanlar istiyor",ideasDrafted:"{n} fikir taslaklandı",ideaDrafted:"1 fikir taslaklandı",noIdeasYet:"Henüz fikir yok",seeBoard:"DECA Board'da gör ↗",charting:"grafiklerde",
 heatRising:"Yükseliyor",heatSteady:"Sabit",heatQuiet:"Sakin",
@@ -1530,6 +1541,31 @@ document.querySelectorAll("[data-theme-toggle]").forEach(function(btn){
 syncThemeButtons();
 
 
+/* ---------- impression counter: one counted view per browser session ---------- */
+var viewsValue = null;
+function renderViews(){
+  var chip = document.getElementById("views-chip");
+  if (!chip) return;
+  if (viewsValue == null || !isFinite(viewsValue)){ chip.hidden = true; return; }
+  document.getElementById("views-count").textContent = fmt(viewsValue);
+  chip.hidden = false;
+}
+(function countView(){
+  var counted = false;
+  try { counted = !!sessionStorage.getItem("nr-view-counted"); } catch (e) {}
+  var url = "https://countapi.mileshilliard.com/api/v1/" + (counted ? "get" : "hit") + "/tuna-niche-radar-views";
+  fetch(url).then(function(r){
+    if (!r.ok) throw new Error("counter " + r.status);
+    return r.json();
+  }).then(function(d){
+    var v = Number(d && d.value);
+    if (!isFinite(v) || v < 1) return;
+    viewsValue = v;
+    if (!counted){ try { sessionStorage.setItem("nr-view-counted", "1"); } catch (e) {} }
+    renderViews();
+  }).catch(function(){ /* counter unreachable: chip stays hidden, no fake number */ });
+})();
+
 /* ---------- language selector ---------- */
 function applyStaticI18n(){
   document.documentElement.setAttribute("lang", currentLang);
@@ -1547,6 +1583,7 @@ function applyStaticI18n(){
   }
   syncThemeButtons();
   updateChecker();
+  renderViews();
 }
 function buildLangMenu(){
   var menu = document.getElementById("lang-menu");
