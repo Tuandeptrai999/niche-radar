@@ -65,7 +65,7 @@ a{color:var(--cyan);text-underline-offset:3px;text-decoration-thickness:1px}
 button{font-family:inherit}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
 .mono{font-family:var(--font-mono)}
-h1,h2,h3,.stat b,.verdict,.brand b,.eco b{font-family:var(--font-display);
+h1,h2,h3,.stat b,.verdict,.brand b{font-family:var(--font-display);
   font-optical-sizing:auto;text-wrap:balance}
 p,.lede,.tagline,.card>p,.idea p,.smallprint{text-wrap:pretty}
 .eyebrow{font-family:var(--font-mono);font-size:.72rem;font-weight:600;letter-spacing:.22em;
@@ -131,7 +131,7 @@ main{padding:0 20px;min-width:0}
   background:radial-gradient(circle at var(--mx,70%) var(--my,30%),rgba(56,225,255,.16),transparent 62%)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;align-items:center;position:relative}
 h1{font-size:clamp(2.85rem,8.4vw,5.35rem);line-height:.98;margin:0 0 22px;font-weight:700;letter-spacing:-.033em}
-h1 .grad{font-family:var(--font-serif);font-style:italic;font-weight:500;font-size:1.07em;
+h1 .grad,h2 .grad{font-family:var(--font-serif);font-style:italic;font-weight:500;font-size:1.07em;
   letter-spacing:-.018em;display:inline-block;padding:0 .08em .1em 0;margin:0 -.08em -.1em 0;
   background:linear-gradient(92deg,var(--cyan) 0%,var(--blue-bright) 58%,#b3c6ff 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -358,7 +358,7 @@ h2{font-size:clamp(2.02rem,4.7vw,2.95rem);margin:0 0 13px;font-weight:700;letter
   display:inline-flex;align-items:center}
 .idea-link:hover{text-decoration:underline}
 
-/* ---------- alerts + ecosystem ---------- */
+/* ---------- alerts + how it works ---------- */
 .alerts{border:1px solid var(--line-strong);border-radius:28px;padding:clamp(26px,5vw,46px);
   background:linear-gradient(160deg,rgba(20,40,110,.55),rgba(6,13,42,.8));
   box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.09)}
@@ -366,19 +366,38 @@ h2{font-size:clamp(2.02rem,4.7vw,2.95rem);margin:0 0 13px;font-weight:700;letter
 @media (max-width:560px){.signup-btn{width:100%}}
 .smallprint{font-size:.9rem;color:var(--muted);line-height:1.68;margin:20px 0 0;max-width:52em}
 .smallprint a{font-weight:700}
-.eco{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
-.eco a{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:18px;
-  padding:18px 20px;text-decoration:none;color:var(--ink);min-height:64px;
-  background:linear-gradient(160deg,var(--panel2),var(--panel));
-  transition:transform .18s,border-color .18s}
-.eco a:hover{border-color:var(--cyan);transform:translateY(-2px)}
-.eco .eco-ic{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+.steps{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;list-style:none;margin:0;padding:0}
+.step{position:relative;min-width:0;border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(165deg,var(--panel2),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .2s,border-color .2s}
+.step:hover{border-color:var(--line-strong)}
+.step-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.step-ic{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
   background:linear-gradient(145deg,rgba(77,123,255,.5),rgba(56,225,255,.18));
   border:1px solid var(--line-strong);color:var(--cyan)}
-.eco .eco-ic svg{width:22px;height:22px}
-.eco b{display:block;font-size:1.1rem;font-weight:700;letter-spacing:-.016em;line-height:1.15;margin-bottom:3px}
-.eco a>span:nth-of-type(2)>span{display:block;font-size:.9rem;color:var(--muted);line-height:1.56}
-.eco .arrow{margin-left:auto;color:var(--cyan);font-weight:700;font-size:1.1rem}
+.step-ic svg{width:22px;height:22px}
+.step-num{font-family:var(--font-mono);font-size:.72rem;font-weight:700;letter-spacing:.2em;color:var(--cyan);white-space:nowrap}
+.step-num b{color:var(--faint);font-weight:600}
+.step h3{margin:2px 0 0;font-size:1.32rem;font-weight:700;letter-spacing:-.02em;line-height:1.14}
+.step p{margin:0;color:var(--muted);line-height:1.66;font-size:.96rem}
+.step p strong{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.step-link{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);
+  font-weight:700;letter-spacing:-.004em;text-decoration:none;color:var(--cyan);
+  min-height:40px;display:inline-flex;align-items:center;gap:7px}
+.step-link:hover{text-decoration:underline}
+.step-link .arrow{transition:transform .18s}
+.step-link:hover .arrow{transform:translate(2px,-2px)}
+.eco-pills{margin-top:26px}
+.eco-pills-label{font-family:var(--font-mono);font-size:.66rem;font-weight:600;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--faint);margin:0 0 11px}
+.eco-pills nav{display:flex;flex-wrap:wrap;gap:9px}
+.eco-pills a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;
+  border:1px solid var(--line);border-radius:999px;background:var(--panel);
+  color:var(--muted);text-decoration:none;font-weight:700;font-size:.9rem;letter-spacing:-.004em;
+  transition:color .16s,border-color .16s}
+.eco-pills a:hover{color:var(--cyan);border-color:var(--cyan)}
+.eco-pills a span{color:var(--cyan);font-size:.82rem}
 
 footer{margin-top:58px;border-top:1px solid var(--line);padding:34px 0 110px;color:var(--muted);
   font-size:.95rem;line-height:1.72}
@@ -406,7 +425,7 @@ footer .footer-credit{font-size:.88rem;margin:0 0 14px}
   footer{padding-bottom:48px}
   .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .eco{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chips-wrap{position:static;margin:0 0 22px;padding:0;background:none;border:0;backdrop-filter:none}
   .chips{flex-wrap:wrap;overflow:visible}
   section{scroll-margin-top:24px}
@@ -426,7 +445,12 @@ footer .footer-credit{font-size:.88rem;margin:0 0 14px}
   .idea-head{display:block}
   .idea-head .badge{margin-top:10px}
   .idea .mini-gauge{margin-top:0}
-  .eco{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .step:not(:last-child)::after{content:"›";position:absolute;right:-15px;top:44px;z-index:2;
+    transform:translateY(-50%);font-size:1.35rem;font-weight:700;line-height:1;color:var(--cyan);
+    text-shadow:0 0 12px rgba(56,225,255,.7)}
+  .step:hover{transform:translateY(-4px)}
+  .eco-pills{display:none}
   .blip .tag{font-size:.69rem}
 }
 @media (min-width:1380px){
@@ -461,7 +485,7 @@ footer .footer-credit{font-size:.88rem;margin:0 0 14px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .sweep,.blip.rising i,.badge.rising i,.live-pill i,.radar-head .scan i{animation:none}
-  .card,.idea,.eco a,.btn,.gauge-fill,.gauge-marker{transition:none}
+  .card,.idea,.step,.step-link .arrow,.eco-pills a,.btn,.gauge-fill,.gauge-marker{transition:none}
 }
 </style>
 </head>
@@ -620,31 +644,58 @@ footer .footer-credit{font-size:.88rem;margin:0 0 14px}
       </div>
     </section>
 
-    <section id="ecosystem" aria-labelledby="eco-h">
-      <p class="eyebrow">05 — Ecosystem</p>
-      <h2 id="eco-h">Inside the DECA ecosystem</h2>
-      <p class="lede">Niche Radar reads DECA&rsquo;s free public agent API — no key needed. Everything below is live and open:</p>
-      <div class="eco">
-        <a href="https://app.decalabs.ai/board" target="_blank" rel="noopener">
-          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15v-3M12 15V8M16 15v-5"/></svg></span>
-          <span><b>DECA Board</b><span>Today&rsquo;s ideas and the charts behind them, in full.</span></span>
-          <span class="arrow" aria-hidden="true">↗</span></a>
-        <a href="https://app.decalabs.ai/rewards" target="_blank" rel="noopener">
-          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6"/></svg></span>
-          <span><b>DECA Rewards</b><span>Quests, points and badges — including “Idea shipped”.</span></span>
-          <span class="arrow" aria-hidden="true">↗</span></a>
-        <a href="https://app.decalabs.ai/docs/mcp" target="_blank" rel="noopener">
-          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.3 10.8 16.7 7.2M7.3 13.2l9.4 3.6"/></svg></span>
-          <span><b>DECA MCP</b><span>Plug DECA&rsquo;s engine into your own agent.</span></span>
-          <span class="arrow" aria-hidden="true">↗</span></a>
-        <a href="https://app.decalabs.ai/docs" target="_blank" rel="noopener">
-          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
-          <span><b>API docs</b><span>The public agent API this page reads, documented.</span></span>
-          <span class="arrow" aria-hidden="true">↗</span></a>
-        <a href="https://pathcross.app/@tuna" target="_blank" rel="noopener">
-          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
-          <span><b>Pathcross · @tuna</b><span>Meet the builder behind Niche Radar.</span></span>
-          <span class="arrow" aria-hidden="true">↗</span></a>
+    <section id="how-it-works" aria-labelledby="how-h">
+      <span id="ecosystem" aria-hidden="true"></span>
+      <p class="eyebrow">05 — How it works</p>
+      <h2 id="how-h">From signal to shipped, <span class="grad">in the open.</span></h2>
+      <p class="lede">Niche Radar is built the DECA Mono way — every step public, every number checkable.</p>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-top">
+            <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/><circle cx="17" cy="9" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+            <span class="step-num"><b>01</b> · FIND</span>
+          </div>
+          <h3>See what&rsquo;s moving</h3>
+          <p>DECA&rsquo;s engine reads the store charts, reviews and searches every day. Niche Radar surfaces the niches on the move, with proof apps.</p>
+          <a class="step-link" href="#niches">Today&rsquo;s niches <span class="arrow" aria-hidden="true">↑</span></a>
+        </li>
+        <li class="step">
+          <div class="step-top">
+            <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5"/><path d="M4 5h13l-3 4 3 4H4"/></svg></span>
+            <span class="step-num"><b>02</b> · VALIDATE</span>
+          </div>
+          <h3>Set the line first</h3>
+          <p>The pass line is set before any test: <strong>20 signups per 1,000 impressions</strong>. Below the line, it does not get built — the number decides.</p>
+          <a class="step-link" href="#passline">Try the checker <span class="arrow" aria-hidden="true">↑</span></a>
+        </li>
+        <li class="step">
+          <div class="step-top">
+            <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span>
+            <span class="step-num"><b>03</b> · BUILD</span>
+          </div>
+          <h3>Build in the open</h3>
+          <p>A working demo, built in the open on DECA&rsquo;s public agent API. Code on GitHub, signups counted for real.</p>
+          <a class="step-link" href="https://github.com/Tuandeptrai999/niche-radar" target="_blank" rel="noopener">View the code <span class="arrow" aria-hidden="true">↗</span></a>
+        </li>
+        <li class="step">
+          <div class="step-top">
+            <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10 20a2.2 2.2 0 0 0 4 0"/></svg></span>
+            <span class="step-num"><b>04</b> · DISTRIBUTE</span>
+          </div>
+          <h3>Ship the signal daily</h3>
+          <p>One signal a day for indie builders who would rather build what people already want.</p>
+          <a class="step-link" href="#alerts">Get the daily signal <span class="arrow" aria-hidden="true">↑</span></a>
+        </li>
+      </ol>
+      <div class="eco-pills">
+        <p class="eco-pills-label">DECA ecosystem</p>
+        <nav aria-label="DECA ecosystem links">
+          <a href="https://app.decalabs.ai/board" target="_blank" rel="noopener">Board <span aria-hidden="true">↗</span></a>
+          <a href="https://app.decalabs.ai/rewards" target="_blank" rel="noopener">Rewards <span aria-hidden="true">↗</span></a>
+          <a href="https://app.decalabs.ai/docs/mcp" target="_blank" rel="noopener">MCP <span aria-hidden="true">↗</span></a>
+          <a href="https://app.decalabs.ai/docs" target="_blank" rel="noopener">API docs <span aria-hidden="true">↗</span></a>
+          <a href="https://pathcross.app/@tuna" target="_blank" rel="noopener">Pathcross · @tuna <span aria-hidden="true">↗</span></a>
+        </nav>
       </div>
     </section>
 
