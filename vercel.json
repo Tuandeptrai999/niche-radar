@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"base64 -d og.png.b64 > og.png","framework":null,"outputDirectory":"."}
