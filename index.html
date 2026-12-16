@@ -8,6 +8,7 @@
 <script>
 (function(){var t="dark";try{var v=localStorage.getItem("niche-radar-theme");if(v==="light"||v==="dark")t=v;}catch(e){}
 document.documentElement.setAttribute("data-theme",t);
+try{var lg=localStorage.getItem("niche-radar-lang");if(lg&&["en","vi","zh","ko","ja","ru","es","pt","tr"].indexOf(lg)>-1)document.documentElement.setAttribute("lang",lg);}catch(e){}
 var m=document.getElementById("theme-color");if(m)m.setAttribute("content",t==="light"?"#eef2fb":"#060d24");})();
 </script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -105,6 +106,37 @@ p,.lede,.tagline,.card>p,.idea p,.smallprint{text-wrap:pretty}
 html[data-theme="light"] .theme-toggle .icon-sun{display:none}
 html[data-theme="light"] .theme-toggle .icon-moon{display:block}
 .theme-toggle-side{width:auto;padding:0 18px;align-self:flex-start}
+/* floating language + theme cluster, bottom-right */
+.control-cluster{position:fixed;right:16px;z-index:90;display:flex;align-items:center;gap:4px;
+  bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:5px;border-radius:999px;border:1px solid var(--line-strong);
+  background:rgba(8,18,52,.82);backdrop-filter:blur(16px);
+  box-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10)}
+@media (min-width:721px){.control-cluster{right:24px;bottom:24px}}
+.control-cluster .theme-toggle{width:42px;height:42px;border-color:transparent;background:transparent}
+.lang-btn{flex:none;height:42px;min-width:42px;padding:0 12px;border-radius:999px;border:0;background:transparent;
+  color:var(--ink);display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+  font-weight:700;font-size:.88rem;letter-spacing:.01em}
+.lang-btn:hover,.control-cluster .theme-toggle:hover{background:var(--panel2);transform:none}
+.lang-btn svg{width:19px;height:19px;flex:none;color:var(--cyan)}
+.lang-menu{position:fixed;right:16px;z-index:91;width:min(248px,calc(100vw - 32px));
+  bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-height:min(420px,calc(100vh - 170px));overflow-y:auto;padding:6px;border-radius:18px;
+  border:1px solid var(--line-strong);background:rgba(8,18,52,.94);backdrop-filter:blur(18px);
+  box-shadow:0 24px 56px rgba(0,0,0,.5)}
+@media (min-width:721px){.lang-menu{right:24px;bottom:80px}}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  min-height:46px;padding:9px 13px;border:0;border-radius:12px;background:transparent;color:var(--ink);
+  font:inherit;font-weight:600;font-size:.96rem;cursor:pointer;text-align:left}
+.lang-menu button:hover{background:var(--panel2)}
+.lang-menu button .code{font-family:var(--font-mono);font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--faint)}
+.lang-menu button[aria-checked="true"]{background:linear-gradient(90deg,rgba(43,85,232,.5),rgba(56,225,255,.14));color:#fff}
+.lang-menu button[aria-checked="true"] .code{color:var(--cyan)}
+html[data-theme="light"] .control-cluster{background:rgba(255,255,255,.88);box-shadow:0 14px 36px rgba(16,38,96,.20)}
+html[data-theme="light"] .lang-menu{background:rgba(255,255,255,.96);box-shadow:0 24px 56px rgba(16,38,96,.22)}
+html[data-theme="light"] .lang-menu button[aria-checked="true"]{background:linear-gradient(90deg,var(--blue-bright),var(--blue))}
+.bottom-nav a{line-height:1.15;text-align:center;overflow-wrap:anywhere}
 body,.topbar,.sidebar,.bottom-nav,.chips-wrap{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
 
 /* ---------- shell / sidebar (desktop) ---------- */
@@ -484,8 +516,11 @@ footer .footer-credit{font-size:.88rem;margin:0 0 14px}
   .dataline{font-size:.88rem;line-height:1.5}
   .hero-grid{gap:16px}
   .radar-panel{padding:14px 14px 10px}
-  .radar-head{font-size:.62rem;letter-spacing:.13em;white-space:nowrap;margin-bottom:6px}
-  .radar{width:min(252px,100%)}
+  .radar-head{font-size:.62rem;letter-spacing:.13em;margin-bottom:6px;flex-wrap:wrap;row-gap:2px}
+  .radar-head #radar-day{text-align:right}
+  .radar{width:min(236px,100%)}
+  .radar-legend{padding-right:118px}
+  .radar-hint{padding-right:118px}
   .radar-legend{padding-top:9px}
 }
 
@@ -608,42 +643,40 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
 <body>
 
 <header class="topbar">
-  <a class="brand" href="#radar" aria-label="Niche Radar home">
+  <a class="brand" href="#radar" aria-label="Niche Radar home" data-i18n-aria="ariaHome">
     <span class="mark" aria-hidden="true">de<br>ca</span>
-    <span><b>Niche Radar</b><span>Powered by DECA</span></span>
+    <span><b>Niche Radar</b><span data-i18n="brandSub">Powered by DECA</span></span>
   </a>
   <span class="spacer"></span>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-  <span class="live-pill" id="live-pill"><i></i>LIVE</span>
+  <span class="live-pill" id="live-pill"><i></i><span data-i18n="live">LIVE</span></span>
 </header>
 
 <div class="shell">
 
   <aside class="sidebar" aria-label="Page navigation">
-    <a class="brand" href="#radar" aria-label="Niche Radar home">
+    <a class="brand" href="#radar" aria-label="Niche Radar home" data-i18n-aria="ariaHome">
       <span class="mark" aria-hidden="true">de<br>ca</span>
-      <span><b>Niche Radar</b><span>Powered by DECA</span></span>
+      <span><b>Niche Radar</b><span data-i18n="brandSub">Powered by DECA</span></span>
     </a>
-    <button class="theme-toggle theme-toggle-side" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="theme-toggle-label">Light mode</span></button>
-    <nav class="side-nav" id="side-nav" aria-label="Sections">
-      <a href="#radar" data-nav="radar"><span class="num">00</span>Radar</a>
-      <a href="#niches" data-nav="niches"><span class="num">01</span>Today&rsquo;s niches</a>
-      <a href="#passline" data-nav="passline"><span class="num">02</span>Pass line</a>
-      <a href="#ideas" data-nav="ideas"><span class="num">03</span>Ideas vs the line</a>
-      <a href="#alerts" data-nav="alerts"><span class="num">04</span>Daily alerts</a>
+    <nav class="side-nav" id="side-nav" aria-label="Sections" data-i18n-aria="ariaSections">
+      <a href="#radar" data-nav="radar"><span class="num">00</span><span data-i18n="navRadar">Radar</span></a>
+      <a href="#niches" data-nav="niches"><span class="num">01</span><span data-i18n="sideNiches">Today&rsquo;s niches</span></a>
+      <a href="#passline" data-nav="passline"><span class="num">02</span><span data-i18n="navPassline">Pass line</span></a>
+      <a href="#ideas" data-nav="ideas"><span class="num">03</span><span data-i18n="sideIdeas">Ideas vs the line</span></a>
+      <a href="#alerts" data-nav="alerts"><span class="num">04</span><span data-i18n="sideAlerts">Daily alerts</span></a>
     </nav>
     <div>
-      <p class="side-label">DECA ecosystem</p>
-      <nav class="side-eco" aria-label="DECA ecosystem links">
+      <p class="side-label" data-i18n="ecoLabel">DECA ecosystem</p>
+      <nav class="side-eco" aria-label="DECA ecosystem links" data-i18n-aria="ariaEco">
         <a href="https://app.decalabs.ai/board" target="_blank" rel="noopener">Board <span>↗</span></a>
         <a href="https://app.decalabs.ai/rewards" target="_blank" rel="noopener">Rewards <span>↗</span></a>
         <a href="https://app.decalabs.ai/docs/mcp" target="_blank" rel="noopener">MCP <span>↗</span></a>
-        <a href="https://app.decalabs.ai/docs" target="_blank" rel="noopener">API docs <span>↗</span></a>
+        <a href="https://app.decalabs.ai/docs" target="_blank" rel="noopener"><span data-i18n="apiDocs">API docs</span> <span>↗</span></a>
         <a href="https://pathcross.app/@tuna" target="_blank" rel="noopener">Pathcross · @tuna <span>↗</span></a>
       </nav>
     </div>
     <div class="side-card">
-      <b>Built by Tuna</b> (@Tuna_bbh)<br>
+      <b data-i18n="builtBy">Built by Tuna</b> (@Tuna_bbh)<br>
       DECA Level 5 Voice
     </div>
   </aside>
@@ -654,20 +687,20 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
       <div class="hero-grid">
         <div>
           <p class="eyebrow">DECA Mono · Find / 01</p>
-          <h1 id="hero-h">Which niches are <span class="grad">climbing</span> today?</h1>
-          <p class="tagline">For indie builders: the app niches on the move, <strong>with the charts to prove it</strong>, read live from DECA&rsquo;s engine.</p>
+          <h1 id="hero-h" data-i18n-html="h1Html">Which niches are <span class="grad">climbing</span> today?</h1>
+          <p class="tagline" data-i18n-html="taglineHtml">For indie builders: the app niches on the move, <strong>with the charts to prove it</strong>, read live from DECA&rsquo;s engine.</p>
           <div class="hero-cta">
-            <a class="btn btn-solid" href="#niches">Today&rsquo;s niches ↓</a>
-            <a class="btn btn-ghost" href="#passline">Check your pass line</a>
+            <a class="btn btn-solid" href="#niches" data-i18n="ctaNiches">Today&rsquo;s niches ↓</a>
+            <a class="btn btn-ghost" href="#passline" data-i18n="ctaPassline">Check your pass line</a>
           </div>
           <p class="dataline" id="dataline"><span class="dot"></span>Loading today&rsquo;s scan from the DECA public API…</p>
         </div>
         <div class="radar-panel">
           <div class="radar-head">
-            <span class="scan" id="scan-label"><i></i>Live scan</span>
-            <span id="radar-day">DECA engine</span>
+            <span class="scan" id="scan-label"><i></i><span data-i18n="scanLive">Live scan</span></span>
+            <span id="radar-day" data-i18n="radarEngine">DECA engine</span>
           </div>
-          <div class="radar" id="radar-scope" role="group" aria-label="Radar of today's niches. Activate a blip to jump to that niche.">
+          <div class="radar" id="radar-scope" role="group" aria-label="Radar of today's niches. Activate a blip to jump to that niche." data-i18n-aria="ariaRadar">
             <span class="ring r1"></span><span class="ring r2"></span>
             <span class="cross-h"></span><span class="cross-v"></span>
             <span class="diag"></span><span class="diag d2"></span>
@@ -675,58 +708,58 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
             <span class="radar-core" aria-hidden="true"></span>
           </div>
           <div class="radar-legend" aria-hidden="true">
-            <span><i class="lg-rising"></i>Rising</span>
-            <span><i class="lg-steady"></i>Steady</span>
-            <span><i class="lg-quiet"></i>Quiet</span>
+            <span><i class="lg-rising"></i><span data-i18n="heatRising">Rising</span></span>
+            <span><i class="lg-steady"></i><span data-i18n="heatSteady">Steady</span></span>
+            <span><i class="lg-quiet"></i><span data-i18n="heatQuiet">Quiet</span></span>
           </div>
-          <p class="radar-hint">Tap a blip to jump to that niche.</p>
+          <p class="radar-hint" data-i18n="radarHint">Tap a blip to jump to that niche.</p>
         </div>
       </div>
     </section>
 
-    <div class="stats" aria-label="What DECA read today">
-      <div class="stat"><b id="stat-apps" data-count="0">—</b><span>Apps read</span></div>
-      <div class="stat"><b id="stat-charts" data-count="0">—</b><span>Charts scanned</span></div>
-      <div class="stat"><b id="stat-pockets" data-count="0">—</b><span>Pockets found</span></div>
-      <div class="stat hot"><b id="stat-rising" data-count="0">—</b><span>Rising in wider scan</span></div>
+    <div class="stats" aria-label="What DECA read today" data-i18n-aria="ariaStats">
+      <div class="stat"><b id="stat-apps" data-count="0">—</b><span data-i18n="statApps">Apps read</span></div>
+      <div class="stat"><b id="stat-charts" data-count="0">—</b><span data-i18n="statCharts">Charts scanned</span></div>
+      <div class="stat"><b id="stat-pockets" data-count="0">—</b><span data-i18n="statPockets">Pockets found</span></div>
+      <div class="stat hot"><b id="stat-rising" data-count="0">—</b><span data-i18n="statRising">Rising in wider scan</span></div>
     </div>
 
     <section id="niches" aria-labelledby="niches-h">
-      <p class="eyebrow">01 — Today&rsquo;s niches</p>
-      <h2 id="niches-h">On the radar today</h2>
-      <p class="lede" id="niches-lede">Every niche DECA&rsquo;s engine surfaced today, hottest first — each with the charting apps that prove it and what people are asking for.</p>
+      <p class="eyebrow" data-i18n="nichesEyebrow">01 — Today&rsquo;s niches</p>
+      <h2 id="niches-h" data-i18n="nichesH">On the radar today</h2>
+      <p class="lede" id="niches-lede" data-i18n="nichesLede">Every niche DECA&rsquo;s engine surfaced today, hottest first — each with the charting apps that prove it and what people are asking for.</p>
       <div class="chips-wrap">
-        <div class="chips" role="group" aria-label="Filter niches by heat">
-          <button class="chip" data-heat="all" aria-pressed="true">All niches <span class="count" data-count-for="all"></span></button>
-          <button class="chip" data-heat="rising" aria-pressed="false"><i style="color:var(--green)"></i>Rising <span class="count" data-count-for="rising"></span></button>
-          <button class="chip" data-heat="steady" aria-pressed="false"><i style="color:var(--amber)"></i>Steady <span class="count" data-count-for="steady"></span></button>
-          <button class="chip" data-heat="quiet" aria-pressed="false"><i style="color:#93a5d4"></i>Quiet <span class="count" data-count-for="quiet"></span></button>
+        <div class="chips" role="group" aria-label="Filter niches by heat" data-i18n-aria="ariaFilter">
+          <button class="chip" data-heat="all" aria-pressed="true"><span data-i18n="chipAll">All niches</span> <span class="count" data-count-for="all"></span></button>
+          <button class="chip" data-heat="rising" aria-pressed="false"><i style="color:var(--green)"></i><span data-i18n="heatRising">Rising</span> <span class="count" data-count-for="rising"></span></button>
+          <button class="chip" data-heat="steady" aria-pressed="false"><i style="color:var(--amber)"></i><span data-i18n="heatSteady">Steady</span> <span class="count" data-count-for="steady"></span></button>
+          <button class="chip" data-heat="quiet" aria-pressed="false"><i style="color:#93a5d4"></i><span data-i18n="heatQuiet">Quiet</span> <span class="count" data-count-for="quiet"></span></button>
         </div>
       </div>
       <div id="niche-grid" class="grid" aria-live="polite">
-        <div class="state"><b>Scanning the charts…</b><br>Reading today&rsquo;s scan from DECA.</div>
+        <div class="state"><b data-i18n="loadNichesH">Scanning the charts…</b><br><span data-i18n="loadNichesBody">Reading today&rsquo;s scan from DECA.</span></div>
       </div>
     </section>
 
     <section id="passline" aria-labelledby="passline-h">
       <div class="checker">
-        <p class="eyebrow">02 — Pass line</p>
-        <h2 id="passline-h">The pass line, set before the test</h2>
-        <p class="lede">DECA&rsquo;s engine sets the pass line before a test starts, so a weak result can never be reframed as a win. Mine: <strong>20 signups per 1,000 impressions</strong>. Below that, I would not build it. Drag the sliders and try your own numbers:</p>
+        <p class="eyebrow" data-i18n="passEyebrow">02 — Pass line</p>
+        <h2 id="passline-h" data-i18n="passH">The pass line, set before the test</h2>
+        <p class="lede" data-i18n-html="passLedeHtml">DECA&rsquo;s engine sets the pass line before a test starts, so a weak result can never be reframed as a win. Mine: <strong>20 signups per 1,000 impressions</strong>. Below that, I would not build it. Drag the sliders and try your own numbers:</p>
         <div class="checker-grid">
           <div class="fields">
             <div class="field">
-              <label for="impressions">Impressions <output id="impressions-out" for="impressions">1,000</output></label>
+              <label for="impressions"><span data-i18n="impressions">Impressions</span> <output id="impressions-out" for="impressions">1,000</output></label>
               <div class="field-row">
-                <input id="impressions-range" type="range" min="100" max="5000" step="50" value="1000" aria-label="Impressions slider">
-                <input id="impressions" type="number" inputmode="numeric" min="1" value="1000" aria-label="Impressions">
+                <input id="impressions-range" type="range" min="100" max="5000" step="50" value="1000" aria-label="Impressions slider" data-i18n-aria="ariaImpSlider">
+                <input id="impressions" type="number" inputmode="numeric" min="1" value="1000" aria-label="Impressions" data-i18n-aria="impressions">
               </div>
             </div>
             <div class="field">
-              <label for="signups">Signups <output id="signups-out" for="signups">23</output></label>
+              <label for="signups"><span data-i18n="signups">Signups</span> <output id="signups-out" for="signups">23</output></label>
               <div class="field-row">
-                <input id="signups-range" type="range" min="0" max="150" step="1" value="23" aria-label="Signups slider">
-                <input id="signups" type="number" inputmode="numeric" min="0" value="23" aria-label="Signups">
+                <input id="signups-range" type="range" min="0" max="150" step="1" value="23" aria-label="Signups slider" data-i18n-aria="ariaSigSlider">
+                <input id="signups" type="number" inputmode="numeric" min="0" value="23" aria-label="Signups" data-i18n-aria="signups">
               </div>
             </div>
           </div>
@@ -735,7 +768,7 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
             <p class="rate-line" id="rate-line"></p>
             <div class="gauge" aria-hidden="true">
               <div class="gauge-fill" id="gauge-fill"></div>
-              <div class="gauge-marker" id="gauge-marker"><span>pass line · 20</span></div>
+              <div class="gauge-marker" id="gauge-marker"><span data-i18n="gaugeLine">pass line · 20</span></div>
             </div>
             <div class="gauge-scale"><span>0</span><span id="gauge-max">40 per 1,000</span></div>
           </div>
@@ -744,108 +777,311 @@ html[data-theme="light"] .bottom-nav a.active svg{filter:drop-shadow(0 0 6px rgb
     </section>
 
     <section id="ideas" aria-labelledby="ideas-h">
-      <p class="eyebrow">03 — Ideas vs the line</p>
-      <h2 id="ideas-h">Ideas from today&rsquo;s scan</h2>
-      <p class="lede">App ideas DECA drafted from today&rsquo;s niches, each with its expected signup rate held against the same pass line of <strong>20 per 1,000</strong> — before anyone builds anything.</p>
+      <p class="eyebrow" data-i18n="ideasEyebrow">03 — Ideas vs the line</p>
+      <h2 id="ideas-h" data-i18n="ideasH">Ideas from today&rsquo;s scan</h2>
+      <p class="lede" data-i18n-html="ideasLedeHtml">App ideas DECA drafted from today&rsquo;s niches, each with its expected signup rate held against the same pass line of <strong>20 per 1,000</strong> — before anyone builds anything.</p>
       <div id="idea-rows" class="idea-rows" aria-live="polite">
-        <div class="state"><b>Drafting ideas…</b><br>Reading today&rsquo;s ideas from DECA.</div>
+        <div class="state"><b data-i18n="loadIdeasH">Drafting ideas…</b><br><span data-i18n="loadIdeasBody">Reading today&rsquo;s ideas from DECA.</span></div>
       </div>
     </section>
 
     <section id="alerts" aria-labelledby="alerts-h">
       <div class="alerts">
-        <p class="eyebrow">04 — Daily alerts</p>
-        <h2 id="alerts-h">Get the daily signal</h2>
-        <p class="lede" style="margin-bottom:22px">One email a day: which app niches are climbing, with the charts to prove it. Signups are counted against impressions — pass line: 20 per 1,000.</p>
-        <a class="btn btn-solid signup-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfShPfx0-4DTmkXbOvRygtguNZnq-A4sxpl9NMIeJlmGoMiEw/viewform" target="_blank" rel="noopener">Sign up for daily alerts</a>
-        <p class="smallprint">Want it with people, not just charts? Join the <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle on Pathcross</a> — builders and testers from the DECA community, meeting daily.</p>
+        <p class="eyebrow" data-i18n="alertsEyebrow">04 — Daily alerts</p>
+        <h2 id="alerts-h" data-i18n="alertsH">Get the daily signal</h2>
+        <p class="lede" style="margin-bottom:22px" data-i18n="alertsLede">One email a day: which app niches are climbing, with the charts to prove it. Signups are counted against impressions — pass line: 20 per 1,000.</p>
+        <a class="btn btn-solid signup-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfShPfx0-4DTmkXbOvRygtguNZnq-A4sxpl9NMIeJlmGoMiEw/viewform" target="_blank" rel="noopener" data-i18n="signupBtn">Sign up for daily alerts</a>
+        <p class="smallprint" data-i18n-html="alertsSmallHtml">Want it with people, not just charts? Join the <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle on Pathcross</a> — builders and testers from the DECA community, meeting daily.</p>
       </div>
     </section>
 
     <section id="how-it-works" aria-labelledby="how-h">
       <span id="ecosystem" aria-hidden="true"></span>
-      <p class="eyebrow">05 — How it works</p>
-      <h2 id="how-h">From signal to shipped, <span class="grad">in the open.</span></h2>
-      <p class="lede">Niche Radar is built the DECA Mono way — every step public, every number checkable.</p>
+      <p class="eyebrow" data-i18n="howEyebrow">05 — How it works</p>
+      <h2 id="how-h" data-i18n-html="howHHtml">From signal to shipped, <span class="grad">in the open.</span></h2>
+      <p class="lede" data-i18n="howLede">Niche Radar is built the DECA Mono way — every step public, every number checkable.</p>
       <ol class="steps">
         <li class="step">
           <div class="step-top">
             <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/><circle cx="17" cy="9" r="1.3" fill="currentColor" stroke="none"/></svg></span>
             <span class="step-num"><b>01</b> · FIND</span>
           </div>
-          <h3>See what&rsquo;s moving</h3>
-          <p>DECA&rsquo;s engine reads the store charts, reviews and searches every day. Niche Radar surfaces the niches on the move, with proof apps.</p>
-          <a class="step-link" href="#niches">Today&rsquo;s niches <span class="arrow" aria-hidden="true">↑</span></a>
+          <h3 data-i18n="s1h">See what&rsquo;s moving</h3>
+          <p data-i18n="s1p">DECA&rsquo;s engine reads the store charts, reviews and searches every day. Niche Radar surfaces the niches on the move, with proof apps.</p>
+          <a class="step-link" href="#niches"><span data-i18n="s1l">Today&rsquo;s niches</span> <span class="arrow" aria-hidden="true">↑</span></a>
         </li>
         <li class="step">
           <div class="step-top">
             <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5"/><path d="M4 5h13l-3 4 3 4H4"/></svg></span>
             <span class="step-num"><b>02</b> · VALIDATE</span>
           </div>
-          <h3>Set the line first</h3>
-          <p>The pass line is set before any test: <strong>20 signups per 1,000 impressions</strong>. Below the line, it does not get built — the number decides.</p>
-          <a class="step-link" href="#passline">Try the checker <span class="arrow" aria-hidden="true">↑</span></a>
+          <h3 data-i18n="s2h">Set the line first</h3>
+          <p data-i18n-html="s2pHtml">The pass line is set before any test: <strong>20 signups per 1,000 impressions</strong>. Below the line, it does not get built — the number decides.</p>
+          <a class="step-link" href="#passline"><span data-i18n="s2l">Try the checker</span> <span class="arrow" aria-hidden="true">↑</span></a>
         </li>
         <li class="step">
           <div class="step-top">
             <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span>
             <span class="step-num"><b>03</b> · BUILD</span>
           </div>
-          <h3>Build in the open</h3>
-          <p>A working demo, built in the open on DECA&rsquo;s public agent API. Code on GitHub, signups counted for real.</p>
-          <a class="step-link" href="https://github.com/Tuandeptrai999/niche-radar" target="_blank" rel="noopener">View the code <span class="arrow" aria-hidden="true">↗</span></a>
+          <h3 data-i18n="s3h">Build in the open</h3>
+          <p data-i18n="s3p">A working demo, built in the open on DECA&rsquo;s public agent API. Code on GitHub, signups counted for real.</p>
+          <a class="step-link" href="https://github.com/Tuandeptrai999/niche-radar" target="_blank" rel="noopener"><span data-i18n="s3l">View the code</span> <span class="arrow" aria-hidden="true">↗</span></a>
         </li>
         <li class="step">
           <div class="step-top">
             <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10 20a2.2 2.2 0 0 0 4 0"/></svg></span>
             <span class="step-num"><b>04</b> · DISTRIBUTE</span>
           </div>
-          <h3>Ship the signal daily</h3>
-          <p>One signal a day for indie builders who would rather build what people already want.</p>
-          <a class="step-link" href="#alerts">Get the daily signal <span class="arrow" aria-hidden="true">↑</span></a>
+          <h3 data-i18n="s4h">Ship the signal daily</h3>
+          <p data-i18n="s4p">One signal a day for indie builders who would rather build what people already want.</p>
+          <a class="step-link" href="#alerts"><span data-i18n="s4l">Get the daily signal</span> <span class="arrow" aria-hidden="true">↑</span></a>
         </li>
       </ol>
       <div class="eco-pills">
-        <p class="eco-pills-label">DECA ecosystem</p>
-        <nav aria-label="DECA ecosystem links">
+        <p class="eco-pills-label" data-i18n="ecoLabel">DECA ecosystem</p>
+        <nav aria-label="DECA ecosystem links" data-i18n-aria="ariaEco">
           <a href="https://app.decalabs.ai/board" target="_blank" rel="noopener">Board <span aria-hidden="true">↗</span></a>
           <a href="https://app.decalabs.ai/rewards" target="_blank" rel="noopener">Rewards <span aria-hidden="true">↗</span></a>
           <a href="https://app.decalabs.ai/docs/mcp" target="_blank" rel="noopener">MCP <span aria-hidden="true">↗</span></a>
-          <a href="https://app.decalabs.ai/docs" target="_blank" rel="noopener">API docs <span aria-hidden="true">↗</span></a>
+          <a href="https://app.decalabs.ai/docs" target="_blank" rel="noopener"><span data-i18n="apiDocs">API docs</span> <span aria-hidden="true">↗</span></a>
           <a href="https://pathcross.app/@tuna" target="_blank" rel="noopener">Pathcross · @tuna <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </section>
 
     <footer>
-      <p class="footer-credit"><strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong></p>
-      <p class="signoff">20 signups per 1,000 impressions. That is my pass line, set before any test. Below the line, I would not build it — the number decides, not my feelings after the test.</p>
-      <p class="footer-source">Data: DECA public agent API (niches + ideas), refreshed daily.</p>
+      <p class="footer-credit" data-i18n-html="footerCreditHtml"><strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong></p>
+      <p class="signoff" data-i18n="footerQuote">20 signups per 1,000 impressions. That is my pass line, set before any test. Below the line, I would not build it — the number decides, not my feelings after the test.</p>
+      <p class="footer-source" data-i18n="footerSource">Data: DECA public agent API (niches + ideas), refreshed daily.</p>
     </footer>
 
   </main>
 </div>
 
-<nav class="bottom-nav" id="bottom-nav" aria-label="Sections">
+
+<div class="lang-menu" id="lang-menu" role="menu" aria-label="Language" hidden></div>
+<div class="control-cluster" id="control-cluster">
+  <button class="lang-btn" type="button" id="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Choose language">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
+    <span id="lang-current">EN</span>
+  </button>
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div>
+
+<nav class="bottom-nav" id="bottom-nav" aria-label="Sections" data-i18n-aria="ariaSections">
   <a href="#radar" data-nav="radar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-    Radar</a>
+    <span data-i18n="navRadar">Radar</span></a>
   <a href="#niches" data-nav="niches">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-8M22 19H2"/></svg>
-    Niches</a>
+    <span data-i18n="navNiches">Niches</span></a>
   <a href="#passline" data-nav="passline">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V6M4 6h13l-3 4 3 4H4"/></svg>
-    Pass line</a>
+    <span data-i18n="navPassline">Pass line</span></a>
   <a href="#ideas" data-nav="ideas">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
-    Ideas</a>
+    <span data-i18n="navIdeas">Ideas</span></a>
   <a href="#alerts" data-nav="alerts">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10 20a2.2 2.2 0 0 0 4 0"/></svg>
-    Alerts</a>
+    <span data-i18n="navAlerts">Alerts</span></a>
 </nav>
 
 <script>
 "use strict";
+/* ---------- i18n: 9 hottest crypto languages ---------- */
+var LANGS = [
+  {code:"en", name:"English", short:"EN", locale:"en-GB"},
+  {code:"vi", name:"Tiếng Việt", short:"VI", locale:"vi-VN"},
+  {code:"zh", name:"中文（简体）", short:"中文", locale:"zh-CN"},
+  {code:"ko", name:"한국어", short:"한국어", locale:"ko-KR"},
+  {code:"ja", name:"日本語", short:"日本語", locale:"ja-JP"},
+  {code:"ru", name:"Русский", short:"RU", locale:"ru-RU"},
+  {code:"es", name:"Español", short:"ES", locale:"es-ES"},
+  {code:"pt", name:"Português", short:"PT", locale:"pt-BR"},
+  {code:"tr", name:"Türkçe", short:"TR", locale:"tr-TR"}
+];
+var I18N = {
+en:{brandSub:"Powered by DECA",live:"LIVE",snapshot:"SNAPSHOT",navRadar:"Radar",navNiches:"Niches",navPassline:"Pass line",navIdeas:"Ideas",navAlerts:"Alerts",sideNiches:"Today’s niches",sideIdeas:"Ideas vs the line",sideAlerts:"Daily alerts",ecoLabel:"DECA ecosystem",apiDocs:"API docs",builtBy:"Built by Tuna",
+h1Html:'Which niches are <span class="grad">climbing</span> today?',taglineHtml:"For indie builders: the app niches on the move, <strong>with the charts to prove it</strong>, read live from DECA’s engine.",ctaNiches:"Today’s niches ↓",ctaPassline:"Check your pass line",
+datalineLoading:"Loading today’s scan from the DECA public API…",datalineLive:"Live from the DECA public agent API · data day <strong>{date}</strong>",datalineSnapshot:"Showing the snapshot from <strong>{date}</strong> — the live API could not be reached just now.",scanLive:"Live scan",scanSnapshot:"Snapshot scan",radarDay:"Data · {date}",radarEngine:"DECA engine",radarHint:"Tap a blip to jump to that niche.",
+statApps:"Apps read",statCharts:"Charts scanned",statPockets:"Pockets found",statRising:"Rising in wider scan",
+nichesEyebrow:"01 — Today’s niches",nichesH:"On the radar today",nichesLede:"Every niche DECA’s engine surfaced today, hottest first — each with the charting apps that prove it and what people are asking for.",nichesNote:"Note: the {n} rising pockets are in DECA’s wider scan; none of today’s {total} surfaced niches is marked rising yet.",chipAll:"All niches",
+passEyebrow:"02 — Pass line",passH:"The pass line, set before the test",passLedeHtml:"DECA’s engine sets the pass line before a test starts, so a weak result can never be reframed as a win. Mine: <strong>20 signups per 1,000 impressions</strong>. Below that, I would not build it. Drag the sliders and try your own numbers:",impressions:"Impressions",signups:"Signups",verdictPass:"PASS",verdictFail:"FAIL",rateAbove:"<strong>{rate} signups per 1,000 impressions</strong> — above the line of 20. Worth building.",rateBelow:"<strong>{rate} signups per 1,000 impressions</strong> — below the line of 20. I would not build it.",rateEnter:"Enter impressions to see the verdict.",gaugeLine:"pass line · 20",gaugeMax:"{n} per 1,000",
+ideasEyebrow:"03 — Ideas vs the line",ideasH:"Ideas from today’s scan",ideasLedeHtml:"App ideas DECA drafted from today’s niches, each with its expected signup rate held against the same pass line of <strong>20 per 1,000</strong> — before anyone builds anything.",ideasEmptyH:"No ideas drafted today yet.",ideasEmptyBody:"DECA drafts them from the day’s scan — check the Board.",metaVerdict:"Verdict · {v}",metaBuild:"Build · {n} days",metaFrom:"From · {v}",expected:"expected <b>{rate} / 1,000</b>",passLine20:"pass line 20",openBoard:"Open on Board ↗",
+alertsEyebrow:"04 — Daily alerts",alertsH:"Get the daily signal",alertsLede:"One email a day: which app niches are climbing, with the charts to prove it. Signups are counted against impressions — pass line: 20 per 1,000.",signupBtn:"Sign up for daily alerts",alertsSmallHtml:'Want it with people, not just charts? Join the <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle on Pathcross</a> — builders and testers from the DECA community, meeting daily.',
+howEyebrow:"05 — How it works",howHHtml:'From signal to shipped, <span class="grad">in the open.</span>',howLede:"Niche Radar is built the DECA Mono way — every step public, every number checkable.",
+s1h:"See what’s moving",s1p:"DECA’s engine reads the store charts, reviews and searches every day. Niche Radar surfaces the niches on the move, with proof apps.",s1l:"Today’s niches",
+s2h:"Set the line first",s2pHtml:"The pass line is set before any test: <strong>20 signups per 1,000 impressions</strong>. Below the line, it does not get built — the number decides.",s2l:"Try the checker",
+s3h:"Build in the open",s3p:"A working demo, built in the open on DECA’s public agent API. Code on GitHub, signups counted for real.",s3l:"View the code",
+s4h:"Ship the signal daily",s4p:"One signal a day for indie builders who would rather build what people already want.",s4l:"Get the daily signal",
+footerCreditHtml:"<strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",footerQuote:"20 signups per 1,000 impressions. That is my pass line, set before any test. Below the line, I would not build it — the number decides, not my feelings after the test.",footerSource:"Data: DECA public agent API (niches + ideas), refreshed daily.",
+loadNichesH:"Scanning the charts…",loadNichesBody:"Reading today’s scan from DECA.",loadIdeasH:"Drafting ideas…",loadIdeasBody:"Reading today’s ideas from DECA.",
+nicheEmptyH:"No {heat} niches today.",nicheEmptyBody:"The radar found none in this band — check another heat, or come back tomorrow.",peopleWant:"People want",ideasDrafted:"{n} ideas drafted",ideaDrafted:"1 idea drafted",noIdeasYet:"No ideas yet",seeBoard:"See on DECA Board ↗",charting:"charting",
+heatRising:"Rising",heatSteady:"Steady",heatQuiet:"Quiet",
+ariaHome:"Niche Radar home",ariaThemeLight:"Switch to light mode",ariaThemeDark:"Switch to dark mode",ariaLang:"Choose language",ariaRadar:"Radar of today’s niches. Activate a blip to jump to that niche.",ariaBlip:"{name} ({heat}) — jump to this niche",ariaFilter:"Filter niches by heat",ariaSections:"Sections",ariaEco:"DECA ecosystem links",ariaStats:"What DECA read today",ariaImpSlider:"Impressions slider",ariaSigSlider:"Signups slider"},
+
+vi:{brandSub:"Được hỗ trợ bởi DECA",live:"LIVE",snapshot:"BẢN CHỤP",navRadar:"Radar",navNiches:"Ngách",navPassline:"Pass line",navIdeas:"Ý tưởng",navAlerts:"Cảnh báo",sideNiches:"Ngách hôm nay",sideIdeas:"Ý tưởng vs pass line",sideAlerts:"Cảnh báo hằng ngày",ecoLabel:"Hệ sinh thái DECA",apiDocs:"Tài liệu API",builtBy:"Xây dựng bởi Tuna",
+h1Html:'Ngách nào đang <span class="grad">leo hạng</span> hôm nay?',taglineHtml:"Dành cho indie builder: những ngách ứng dụng đang chuyển động, <strong>kèm biểu đồ chứng minh</strong>, đọc trực tiếp từ engine của DECA.",ctaNiches:"Ngách hôm nay ↓",ctaPassline:"Kiểm tra pass line",
+datalineLoading:"Đang tải bản quét hôm nay từ API công khai của DECA…",datalineLive:"Trực tiếp từ API agent công khai của DECA · ngày dữ liệu <strong>{date}</strong>",datalineSnapshot:"Đang hiển thị bản chụp từ <strong>{date}</strong> — hiện chưa kết nối được API trực tiếp.",scanLive:"Quét trực tiếp",scanSnapshot:"Quét bản chụp",radarDay:"Dữ liệu · {date}",radarEngine:"Engine DECA",radarHint:"Chạm vào một điểm sáng để nhảy tới ngách đó.",
+statApps:"Ứng dụng đã đọc",statCharts:"Biểu đồ đã quét",statPockets:"Pocket tìm thấy",statRising:"Đang lên trong bản quét rộng",
+nichesEyebrow:"01 — Ngách hôm nay",nichesH:"Trên radar hôm nay",nichesLede:"Mọi ngách engine DECA đưa ra hôm nay, nóng nhất trước — kèm ứng dụng trên biểu đồ chứng minh và điều mọi người đang mong muốn.",nichesNote:"Lưu ý: {n} pocket đang lên nằm trong bản quét rộng của DECA; chưa ngách nào trong {total} ngách hôm nay được đánh dấu đang lên.",chipAll:"Tất cả ngách",
+passEyebrow:"02 — Pass line",passH:"Pass line, đặt trước khi test",passLedeHtml:"Engine của DECA đặt pass line trước khi test bắt đầu, để kết quả yếu không bao giờ bị tô vẽ thành thắng lợi. Của tôi: <strong>20 đăng ký trên 1.000 lượt hiển thị</strong>. Dưới mức đó, tôi sẽ không xây. Kéo thanh trượt và thử số của bạn:",impressions:"Lượt hiển thị",signups:"Đăng ký",verdictPass:"ĐẠT",verdictFail:"CHƯA ĐẠT",rateAbove:"<strong>{rate} đăng ký trên 1.000 lượt hiển thị</strong> — trên pass line 20. Đáng xây.",rateBelow:"<strong>{rate} đăng ký trên 1.000 lượt hiển thị</strong> — dưới pass line 20. Tôi sẽ không xây.",rateEnter:"Nhập lượt hiển thị để xem kết quả.",gaugeLine:"pass line · 20",gaugeMax:"{n} trên 1.000",
+ideasEyebrow:"03 — Ý tưởng vs pass line",ideasH:"Ý tưởng từ bản quét hôm nay",ideasLedeHtml:"Ý tưởng ứng dụng DECA phác thảo từ các ngách hôm nay, mỗi ý tưởng kèm tỷ lệ đăng ký kỳ vọng đặt cạnh cùng pass line <strong>20 trên 1.000</strong> — trước khi ai xây bất cứ thứ gì.",ideasEmptyH:"Hôm nay chưa có ý tưởng nào được phác thảo.",ideasEmptyBody:"DECA phác thảo từ bản quét trong ngày — hãy xem Board.",metaVerdict:"Đánh giá · {v}",metaBuild:"Xây · {n} ngày",metaFrom:"Từ · {v}",expected:"kỳ vọng <b>{rate} / 1.000</b>",passLine20:"pass line 20",openBoard:"Mở trên Board ↗",
+alertsEyebrow:"04 — Cảnh báo hằng ngày",alertsH:"Nhận tín hiệu mỗi ngày",alertsLede:"Một email mỗi ngày: ngách ứng dụng nào đang leo hạng, kèm biểu đồ chứng minh. Đăng ký được đếm so với lượt hiển thị — pass line: 20 trên 1.000.",signupBtn:"Đăng ký nhận cảnh báo hằng ngày",alertsSmallHtml:'Muốn có người đồng hành, không chỉ biểu đồ? Tham gia <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle trên Pathcross</a> — builder và tester từ cộng đồng DECA gặp nhau mỗi ngày.',
+howEyebrow:"05 — Cách hoạt động",howHHtml:'Từ tín hiệu tới sản phẩm, <span class="grad">công khai minh bạch.</span>',howLede:"Niche Radar được xây theo cách DECA Mono — mọi bước công khai, mọi con số kiểm chứng được.",
+s1h:"Thấy điều đang chuyển động",s1p:"Engine của DECA đọc biểu đồ cửa hàng, đánh giá và tìm kiếm mỗi ngày. Niche Radar đưa ra các ngách đang chuyển động, kèm ứng dụng chứng minh.",s1l:"Ngách hôm nay",
+s2h:"Đặt vạch trước",s2pHtml:"Pass line được đặt trước mọi test: <strong>20 đăng ký trên 1.000 lượt hiển thị</strong>. Dưới vạch, nó không được xây — con số quyết định.",s2l:"Thử công cụ kiểm tra",
+s3h:"Xây công khai",s3p:"Một bản demo chạy thật, xây công khai trên API agent công khai của DECA. Code trên GitHub, đăng ký đếm thật.",s3l:"Xem code",
+s4h:"Gửi tín hiệu mỗi ngày",s4p:"Một tín hiệu mỗi ngày cho indie builder muốn xây thứ mọi người đã cần.",s4l:"Nhận tín hiệu mỗi ngày",
+footerCreditHtml:"<strong>Xây dựng bởi Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",footerQuote:"20 đăng ký trên 1.000 lượt hiển thị. Đó là pass line của tôi, đặt trước mọi test. Dưới vạch, tôi sẽ không xây — con số quyết định, không phải cảm xúc sau test.",footerSource:"Dữ liệu: API agent công khai của DECA (ngách + ý tưởng), cập nhật hằng ngày.",
+loadNichesH:"Đang quét biểu đồ…",loadNichesBody:"Đang đọc bản quét hôm nay từ DECA.",loadIdeasH:"Đang phác thảo ý tưởng…",loadIdeasBody:"Đang đọc ý tưởng hôm nay từ DECA.",
+nicheEmptyH:"Hôm nay không có ngách {heat}.",nicheEmptyBody:"Radar không tìm thấy ngách nào ở mức này — thử mức khác, hoặc quay lại ngày mai.",peopleWant:"Mọi người mong muốn",ideasDrafted:"{n} ý tưởng đã phác thảo",ideaDrafted:"1 ý tưởng đã phác thảo",noIdeasYet:"Chưa có ý tưởng",seeBoard:"Xem trên DECA Board ↗",charting:"đang lên biểu đồ",
+heatRising:"Đang lên",heatSteady:"Ổn định",heatQuiet:"Yên ắng",
+ariaHome:"Trang chủ Niche Radar",ariaThemeLight:"Chuyển sang chế độ sáng",ariaThemeDark:"Chuyển sang chế độ tối",ariaLang:"Chọn ngôn ngữ",ariaRadar:"Radar các ngách hôm nay. Kích hoạt một điểm sáng để nhảy tới ngách đó.",ariaBlip:"{name} ({heat}) — nhảy tới ngách này",ariaFilter:"Lọc ngách theo độ nóng",ariaSections:"Các mục",ariaEco:"Liên kết hệ sinh thái DECA",ariaStats:"DECA đã đọc gì hôm nay",ariaImpSlider:"Thanh trượt lượt hiển thị",ariaSigSlider:"Thanh trượt đăng ký"},
+
+zh:{brandSub:"由 DECA 提供支持",live:"LIVE",snapshot:"快照",navRadar:"雷达",navNiches:"赛道",navPassline:"达标线",navIdeas:"创意",navAlerts:"提醒",sideNiches:"今日赛道",sideIdeas:"创意 vs 达标线",sideAlerts:"每日提醒",ecoLabel:"DECA 生态",apiDocs:"API 文档",builtBy:"由 Tuna 构建",
+h1Html:'今天哪些赛道正在<span class="grad">攀升</span>？',taglineHtml:"为独立开发者而作：正在变动的应用赛道，<strong>附图表为证</strong>，实时读取自 DECA 引擎。",ctaNiches:"今日赛道 ↓",ctaPassline:"检查你的达标线",
+datalineLoading:"正在从 DECA 公开 API 加载今日扫描…",datalineLive:"实时来自 DECA 公开 agent API · 数据日期 <strong>{date}</strong>",datalineSnapshot:"正在显示 <strong>{date}</strong> 的快照 — 暂时无法连接实时 API。",scanLive:"实时扫描",scanSnapshot:"快照扫描",radarDay:"数据 · {date}",radarEngine:"DECA 引擎",radarHint:"点按光点，跳转到对应赛道。",
+statApps:"已读取应用",statCharts:"已扫描图表",statPockets:"发现的 pocket",statRising:"大范围扫描中上升",
+nichesEyebrow:"01 — 今日赛道",nichesH:"今日雷达上",nichesLede:"DECA 引擎今日呈现的每个赛道，最热的排在前面 — 附上榜应用为证，以及人们想要什么。",nichesNote:"注意：{n} 个上升中的 pocket 位于 DECA 的大范围扫描中；今日呈现的 {total} 个赛道尚未标记为上升。",chipAll:"全部赛道",
+passEyebrow:"02 — 达标线",passH:"达标线，在测试前定好",passLedeHtml:"DECA 引擎在测试开始前定好达标线，弱结果永远无法被包装成胜利。我的标准：<strong>每 1,000 次展示 20 个注册</strong>。低于此线，我不会做。拖动滑杆，试试你自己的数字：",impressions:"展示量",signups:"注册",verdictPass:"通过",verdictFail:"未通过",rateAbove:"<strong>每 1,000 次展示 {rate} 个注册</strong> — 高于 20 的达标线。值得做。",rateBelow:"<strong>每 1,000 次展示 {rate} 个注册</strong> — 低于 20 的达标线。我不会做。",rateEnter:"输入展示量查看判定。",gaugeLine:"达标线 · 20",gaugeMax:"每 1,000 次 {n}",
+ideasEyebrow:"03 — 创意 vs 达标线",ideasH:"来自今日扫描的创意",ideasLedeHtml:"DECA 根据今日赛道拟定的应用创意，每个都以预期注册率对照同一条 <strong>每 1,000 次 20 个</strong>的达标线 — 在任何人动手之前。",ideasEmptyH:"今日尚未拟定创意。",ideasEmptyBody:"DECA 会根据当日扫描拟定 — 请查看 Board。",metaVerdict:"判定 · {v}",metaBuild:"开发 · {n} 天",metaFrom:"来自 · {v}",expected:"预期 <b>{rate} / 1,000</b>",passLine20:"达标线 20",openBoard:"在 Board 打开 ↗",
+alertsEyebrow:"04 — 每日提醒",alertsH:"获取每日信号",alertsLede:"每天一封邮件：哪些应用赛道正在攀升，附图表为证。注册数与展示量对照 — 达标线：每 1,000 次 20 个。",signupBtn:"注册每日提醒",alertsSmallHtml:'想和人一起，而不只是看图表？加入 Pathcross 上的 <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle</a> — 来自 DECA 社区的开发者与测试者每天相聚。',
+howEyebrow:"05 — 运作方式",howHHtml:'从信号到上线，<span class="grad">全程公开。</span>',howLede:"Niche Radar 以 DECA Mono 的方式构建 — 每一步公开，每个数字可查。",
+s1h:"发现变动",s1p:"DECA 引擎每天读取商店榜单、评价与搜索。Niche Radar 呈现正在变动的赛道，附证明应用。",s1l:"今日赛道",
+s2h:"先定线",s2pHtml:"达标线在任何测试前定好：<strong>每 1,000 次展示 20 个注册</strong>。低于此线，就不做 — 数字说了算。",s2l:"试试检查器",
+s3h:"公开构建",s3p:"一个可运行的演示，基于 DECA 公开 agent API 公开构建。代码在 GitHub，注册数真实统计。",s3l:"查看代码",
+s4h:"每日发送信号",s4p:"每天一个信号，给想做人们已经需要的东西的独立开发者。",s4l:"获取每日信号",
+footerCreditHtml:"<strong>由 Tuna (@Tuna_bbh) 构建，DECA Level 5 Voice。</strong>",footerQuote:"每 1,000 次展示 20 个注册。这是我在任何测试前定好的达标线。低于此线，我不会做 — 数字说了算，不是测试后的感觉。",footerSource:"数据：DECA 公开 agent API（赛道 + 创意），每日刷新。",
+loadNichesH:"正在扫描榜单…",loadNichesBody:"正在读取 DECA 今日扫描。",loadIdeasH:"正在拟定创意…",loadIdeasBody:"正在读取 DECA 今日创意。",
+nicheEmptyH:"今日没有{heat}赛道。",nicheEmptyBody:"雷达在此区间未发现赛道 — 试试其他热度，或明天再来。",peopleWant:"人们想要",ideasDrafted:"已拟定 {n} 个创意",ideaDrafted:"已拟定 1 个创意",noIdeasYet:"尚无创意",seeBoard:"在 DECA Board 查看 ↗",charting:"上榜中",
+heatRising:"上升中",heatSteady:"稳定",heatQuiet:"平静",
+ariaHome:"Niche Radar 首页",ariaThemeLight:"切换到浅色模式",ariaThemeDark:"切换到深色模式",ariaLang:"选择语言",ariaRadar:"今日赛道雷达。激活光点可跳转到对应赛道。",ariaBlip:"{name}（{heat}）— 跳转到此赛道",ariaFilter:"按热度筛选赛道",ariaSections:"章节",ariaEco:"DECA 生态链接",ariaStats:"DECA 今日读取了什么",ariaImpSlider:"展示量滑杆",ariaSigSlider:"注册滑杆"},
+
+ko:{brandSub:"DECA 제공",live:"LIVE",snapshot:"스냅샷",navRadar:"레이더",navNiches:"니치",navPassline:"패스라인",navIdeas:"아이디어",navAlerts:"알림",sideNiches:"오늘의 니치",sideIdeas:"아이디어 vs 패스라인",sideAlerts:"매일 알림",ecoLabel:"DECA 생태계",apiDocs:"API 문서",builtBy:"Tuna 제작",
+h1Html:'오늘 어떤 니치가 <span class="grad">상승</span> 중인가요?',taglineHtml:"인디 빌더를 위해: 움직이는 앱 니치를 <strong>차트로 증명하며</strong> DECA 엔진에서 실시간으로 읽어옵니다.",ctaNiches:"오늘의 니치 ↓",ctaPassline:"패스라인 확인",
+datalineLoading:"DECA 공개 API에서 오늘의 스캔을 불러오는 중…",datalineLive:"DECA 공개 에이전트 API 실시간 · 데이터 날짜 <strong>{date}</strong>",datalineSnapshot:"<strong>{date}</strong> 스냅샷을 표시 중입니다 — 실시간 API에 연결할 수 없습니다.",scanLive:"실시간 스캔",scanSnapshot:"스냅샷 스캔",radarDay:"데이터 · {date}",radarEngine:"DECA 엔진",radarHint:"점을 눌러 해당 니치로 이동하세요.",
+statApps:"읽은 앱",statCharts:"스캔한 차트",statPockets:"발견한 포켓",statRising:"확장 스캔에서 상승",
+nichesEyebrow:"01 — 오늘의 니치",nichesH:"오늘 레이더에",nichesLede:"DECA 엔진이 오늘 찾아낸 모든 니치, 뜨거운 순서대로 — 이를 증명하는 차트 앱과 사람들이 원하는 것을 함께 보여줍니다.",nichesNote:"참고: 상승 중인 포켓 {n}개는 DECA의 확장 스캔에 있습니다. 오늘 표시된 니치 {total}개 중 아직 상승으로 표시된 것은 없습니다.",chipAll:"모든 니치",
+passEyebrow:"02 — 패스라인",passH:"테스트 전에 정하는 패스라인",passLedeHtml:"DECA 엔진은 테스트가 시작되기 전에 패스라인을 정하므로, 약한 결과를 승리로 포장할 수 없습니다. 제 기준은 <strong>노출 1,000회당 가입 20건</strong>입니다. 그 아래면 만들지 않습니다. 슬라이더를 움직여 직접 숫자를 넣어보세요:",impressions:"노출",signups:"가입",verdictPass:"통과",verdictFail:"미달",rateAbove:"<strong>노출 1,000회당 가입 {rate}건</strong> — 기준선 20을 넘었습니다. 만들 가치가 있습니다.",rateBelow:"<strong>노출 1,000회당 가입 {rate}건</strong> — 기준선 20 아래입니다. 만들지 않겠습니다.",rateEnter:"노출 수를 입력하면 판정을 볼 수 있습니다.",gaugeLine:"패스라인 · 20",gaugeMax:"1,000회당 {n}",
+ideasEyebrow:"03 — 아이디어 vs 패스라인",ideasH:"오늘의 스캔에서 나온 아이디어",ideasLedeHtml:"DECA가 오늘의 니치에서 초안한 앱 아이디어입니다. 각 아이디어의 예상 가입률을 동일한 패스라인 <strong>1,000회당 20건</strong>과 비교합니다 — 누구도 만들기 전에요.",ideasEmptyH:"오늘은 아직 초안된 아이디어가 없습니다.",ideasEmptyBody:"DECA가 당일 스캔에서 초안합니다 — Board를 확인하세요.",metaVerdict:"판정 · {v}",metaBuild:"개발 · {n}일",metaFrom:"출처 · {v}",expected:"예상 <b>{rate} / 1,000</b>",passLine20:"패스라인 20",openBoard:"Board에서 열기 ↗",
+alertsEyebrow:"04 — 매일 알림",alertsH:"매일 신호 받기",alertsLede:"하루 한 통의 이메일: 어떤 앱 니치가 상승 중인지 차트와 함께 알려드립니다. 가입은 노출과 비교해 셉니다 — 패스라인: 1,000회당 20건.",signupBtn:"매일 알림 신청",alertsSmallHtml:'차트만이 아니라 사람들과 함께하고 싶나요? Pathcross의 <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle</a>에 참여하세요 — DECA 커뮤니티의 빌더와 테스터가 매일 만납니다.',
+howEyebrow:"05 — 작동 방식",howHHtml:'신호에서 출시까지, <span class="grad">공개적으로.</span>',howLede:"Niche Radar는 DECA Mono 방식으로 만들어졌습니다 — 모든 단계가 공개되고, 모든 숫자를 확인할 수 있습니다.",
+s1h:"움직임을 보다",s1p:"DECA 엔진은 매일 스토어 차트, 리뷰, 검색을 읽습니다. Niche Radar는 움직이는 니치를 증명 앱과 함께 보여줍니다.",s1l:"오늘의 니치",
+s2h:"기준선을 먼저 정하다",s2pHtml:"패스라인은 어떤 테스트보다 먼저 정합니다: <strong>노출 1,000회당 가입 20건</strong>. 기준선 아래면 만들지 않습니다 — 숫자가 결정합니다.",s2l:"체커 사용해보기",
+s3h:"공개적으로 만들다",s3p:"DECA 공개 에이전트 API 위에 공개적으로 만든 작동하는 데모입니다. 코드는 GitHub에, 가입은 실제로 셉니다.",s3l:"코드 보기",
+s4h:"매일 신호 보내기",s4p:"사람들이 이미 원하는 것을 만들고 싶은 인디 빌더를 위한 하루 하나의 신호입니다.",s4l:"매일 신호 받기",
+footerCreditHtml:"<strong>Tuna (@Tuna_bbh) 제작, DECA Level 5 Voice.</strong>",footerQuote:"노출 1,000회당 가입 20건. 어떤 테스트보다 먼저 정한 제 패스라인입니다. 기준선 아래면 만들지 않습니다 — 테스트 후의 감정이 아니라 숫자가 결정합니다.",footerSource:"데이터: DECA 공개 에이전트 API(니치 + 아이디어), 매일 갱신.",
+loadNichesH:"차트 스캔 중…",loadNichesBody:"DECA에서 오늘의 스캔을 읽는 중입니다.",loadIdeasH:"아이디어 초안 중…",loadIdeasBody:"DECA에서 오늘의 아이디어를 읽는 중입니다.",
+nicheEmptyH:"오늘은 {heat} 니치가 없습니다.",nicheEmptyBody:"레이더가 이 구간에서 찾지 못했습니다 — 다른 열기를 보거나 내일 다시 오세요.",peopleWant:"사람들이 원하는 것",ideasDrafted:"아이디어 {n}개 초안됨",ideaDrafted:"아이디어 1개 초안됨",noIdeasYet:"아직 아이디어 없음",seeBoard:"DECA Board에서 보기 ↗",charting:"차트 진입",
+heatRising:"상승",heatSteady:"안정",heatQuiet:"조용",
+ariaHome:"Niche Radar 홈",ariaThemeLight:"라이트 모드로 전환",ariaThemeDark:"다크 모드로 전환",ariaLang:"언어 선택",ariaRadar:"오늘의 니치 레이더. 점을 활성화하면 해당 니치로 이동합니다.",ariaBlip:"{name} ({heat}) — 이 니치로 이동",ariaFilter:"열기로 니치 필터",ariaSections:"섹션",ariaEco:"DECA 생태계 링크",ariaStats:"DECA가 오늘 읽은 것",ariaImpSlider:"노출 슬라이더",ariaSigSlider:"가입 슬라이더"},
+
+ja:{brandSub:"DECA 提供",live:"LIVE",snapshot:"スナップショット",navRadar:"レーダー",navNiches:"ニッチ",navPassline:"合格ライン",navIdeas:"アイデア",navAlerts:"通知",sideNiches:"今日のニッチ",sideIdeas:"アイデア vs ライン",sideAlerts:"毎日の通知",ecoLabel:"DECA エコシステム",apiDocs:"API ドキュメント",builtBy:"Tuna が構築",
+h1Html:'今日、どのニッチが<span class="grad">上昇</span>していますか？',taglineHtml:"インディービルダーのために：動いているアプリのニッチを、<strong>チャートで証明しながら</strong>、DECA エンジンからリアルタイムに読み取ります。",ctaNiches:"今日のニッチ ↓",ctaPassline:"合格ラインを確認",
+datalineLoading:"DECA 公開 API から今日のスキャンを読み込み中…",datalineLive:"DECA 公開エージェント API からリアルタイム · データ日 <strong>{date}</strong>",datalineSnapshot:"<strong>{date}</strong> のスナップショットを表示中 — リアルタイム API に接続できませんでした。",scanLive:"ライブスキャン",scanSnapshot:"スナップショット",radarDay:"データ · {date}",radarEngine:"DECA エンジン",radarHint:"点をタップするとそのニッチへ移動します。",
+statApps:"読み取ったアプリ",statCharts:"スキャンしたチャート",statPockets:"見つかったポケット",statRising:"広域スキャンで上昇",
+nichesEyebrow:"01 — 今日のニッチ",nichesH:"今日のレーダー",nichesLede:"DECA エンジンが今日見つけたすべてのニッチを、熱い順に — それを証明するチャート入りアプリと、人々が求めているものと一緒に。",nichesNote:"注：上昇中のポケット {n} 件は DECA の広域スキャンにあります。今日表示された {total} 件のニッチはまだ上昇とマークされていません。",chipAll:"すべてのニッチ",
+passEyebrow:"02 — 合格ライン",passH:"テスト前に決める合格ライン",passLedeHtml:"DECA エンジンはテスト開始前に合格ラインを決めるので、弱い結果を勝利に言い換えることはできません。私の基準は<strong>1,000 インプレッションあたり登録 20 件</strong>。それ以下なら作りません。スライダーを動かして自分の数字を試してください：",impressions:"インプレッション",signups:"登録",verdictPass:"合格",verdictFail:"不合格",rateAbove:"<strong>1,000 インプレッションあたり登録 {rate} 件</strong> — ラインの 20 を上回っています。作る価値があります。",rateBelow:"<strong>1,000 インプレッションあたり登録 {rate} 件</strong> — ラインの 20 を下回っています。作りません。",rateEnter:"インプレッションを入力すると判定が見えます。",gaugeLine:"合格ライン · 20",gaugeMax:"1,000 あたり {n}",
+ideasEyebrow:"03 — アイデア vs ライン",ideasH:"今日のスキャンからのアイデア",ideasLedeHtml:"DECA が今日のニッチから起案したアプリのアイデア。各アイデアの予想登録率を、同じ合格ライン<strong>1,000 あたり 20 件</strong>と比べます — 誰かが何かを作る前に。",ideasEmptyH:"今日はまだアイデアが起案されていません。",ideasEmptyBody:"DECA が当日のスキャンから起案します — Board を確認してください。",metaVerdict:"判定 · {v}",metaBuild:"開発 · {n} 日",metaFrom:"元 · {v}",expected:"予想 <b>{rate} / 1,000</b>",passLine20:"合格ライン 20",openBoard:"Board で開く ↗",
+alertsEyebrow:"04 — 毎日の通知",alertsH:"毎日のシグナルを受け取る",alertsLede:"1 日 1 通のメール：どのアプリのニッチが上昇しているか、証明のチャート付きで。登録はインプレッションと比べて数えます — 合格ライン：1,000 あたり 20 件。",signupBtn:"毎日の通知に登録",alertsSmallHtml:'チャートだけでなく人と一緒に？Pathcross の <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle</a> に参加してください — DECA コミュニティのビルダーとテスターが毎日集まります。',
+howEyebrow:"05 — 仕組み",howHHtml:'シグナルから出荷まで、<span class="grad">オープンに。</span>',howLede:"Niche Radar は DECA Mono のやり方で構築されています — すべてのステップが公開され、すべての数字を確認できます。",
+s1h:"動きを見る",s1p:"DECA エンジンは毎日ストアのチャート、レビュー、検索を読みます。Niche Radar は動いているニッチを証明アプリと一緒に表示します。",s1l:"今日のニッチ",
+s2h:"まずラインを決める",s2pHtml:"合格ラインはどんなテストよりも前に決めます：<strong>1,000 インプレッションあたり登録 20 件</strong>。ライン以下なら作りません — 数字が決めます。",s2l:"チェッカーを試す",
+s3h:"オープンに作る",s3p:"DECA 公開エージェント API の上にオープンに構築された、動作するデモ。コードは GitHub に、登録は実際に数えます。",s3l:"コードを見る",
+s4h:"毎日シグナルを届ける",s4p:"人々がすでに欲しがっているものを作りたいインディービルダーのために、1 日 1 つのシグナルを。",s4l:"毎日のシグナルを受け取る",
+footerCreditHtml:"<strong>Tuna (@Tuna_bbh) が構築、DECA Level 5 Voice。</strong>",footerQuote:"1,000 インプレッションあたり登録 20 件。それが、どんなテストよりも前に決めた私の合格ラインです。ライン以下なら作りません — テスト後の気持ちではなく、数字が決めます。",footerSource:"データ：DECA 公開エージェント API（ニッチ + アイデア）、毎日更新。",
+loadNichesH:"チャートをスキャン中…",loadNichesBody:"DECA から今日のスキャンを読み取り中。",loadIdeasH:"アイデアを起案中…",loadIdeasBody:"DECA から今日のアイデアを読み取り中。",
+nicheEmptyH:"今日は{heat}ニッチがありません。",nicheEmptyBody:"レーダーはこの帯域で何も見つけませんでした — 別の熱さを見るか、明日また来てください。",peopleWant:"人々が求めているもの",ideasDrafted:"アイデア {n} 件起案済み",ideaDrafted:"アイデア 1 件起案済み",noIdeasYet:"まだアイデアなし",seeBoard:"DECA Board で見る ↗",charting:"チャート入り",
+heatRising:"上昇",heatSteady:"安定",heatQuiet:"静か",
+ariaHome:"Niche Radar ホーム",ariaThemeLight:"ライトモードに切り替え",ariaThemeDark:"ダークモードに切り替え",ariaLang:"言語を選択",ariaRadar:"今日のニッチのレーダー。点を有効にするとそのニッチへ移動します。",ariaBlip:"{name}（{heat}）— このニッチへ移動",ariaFilter:"熱さでニッチを絞り込む",ariaSections:"セクション",ariaEco:"DECA エコシステムのリンク",ariaStats:"DECA が今日読み取ったもの",ariaImpSlider:"インプレッションのスライダー",ariaSigSlider:"登録のスライダー"},
+
+ru:{brandSub:"Работает на DECA",live:"LIVE",snapshot:"СНИМОК",navRadar:"Радар",navNiches:"Ниши",navPassline:"Порог",navIdeas:"Идеи",navAlerts:"Алерты",sideNiches:"Ниши дня",sideIdeas:"Идеи vs порог",sideAlerts:"Ежедневные алерты",ecoLabel:"Экосистема DECA",apiDocs:"Документация API",builtBy:"Сделал Tuna",
+h1Html:'Какие ниши <span class="grad">растут</span> сегодня?',taglineHtml:"Для инди-билдеров: ниши приложений в движении, <strong>с графиками в доказательство</strong>, в реальном времени из движка DECA.",ctaNiches:"Ниши дня ↓",ctaPassline:"Проверить порог",
+datalineLoading:"Загружаем сегодняшний скан из публичного API DECA…",datalineLive:"В реальном времени из публичного агентного API DECA · день данных <strong>{date}</strong>",datalineSnapshot:"Показан снимок от <strong>{date}</strong> — живой API сейчас недоступен.",scanLive:"Живой скан",scanSnapshot:"Скан-снимок",radarDay:"Данные · {date}",radarEngine:"Движок DECA",radarHint:"Нажмите на точку, чтобы перейти к нише.",
+statApps:"Прочитано приложений",statCharts:"Просканировано чартов",statPockets:"Найдено карманов",statRising:"Растёт в широком скане",
+nichesEyebrow:"01 — Ниши дня",nichesH:"Сегодня на радаре",nichesLede:"Каждая ниша, которую движок DECA нашёл сегодня, самые горячие первыми — с приложениями из чартов в доказательство и тем, что просят люди.",nichesNote:"Примечание: {n} растущих карманов находятся в широком скане DECA; ни одна из {total} ниш дня пока не отмечена как растущая.",chipAll:"Все ниши",
+passEyebrow:"02 — Порог",passH:"Порог, заданный до теста",passLedeHtml:"Движок DECA задаёт порог до начала теста, поэтому слабый результат нельзя выдать за победу. Мой: <strong>20 регистраций на 1 000 показов</strong>. Ниже — я бы не стал строить. Двигайте ползунки и попробуйте свои цифры:",impressions:"Показы",signups:"Регистрации",verdictPass:"ПРОХОДИТ",verdictFail:"НЕ ПРОХОДИТ",rateAbove:"<strong>{rate} регистраций на 1 000 показов</strong> — выше порога 20. Стоит строить.",rateBelow:"<strong>{rate} регистраций на 1 000 показов</strong> — ниже порога 20. Я бы не стал строить.",rateEnter:"Введите показы, чтобы увидеть вердикт.",gaugeLine:"порог · 20",gaugeMax:"{n} на 1 000",
+ideasEyebrow:"03 — Идеи vs порог",ideasH:"Идеи из сегодняшнего скана",ideasLedeHtml:"Идеи приложений, которые DECA составил из ниш дня: ожидаемая доля регистраций каждой сравнивается с тем же порогом <strong>20 на 1 000</strong> — до того, как кто-либо что-то построит.",ideasEmptyH:"Сегодня идеи ещё не составлены.",ideasEmptyBody:"DECA составляет их из скана дня — загляните на Board.",metaVerdict:"Вердикт · {v}",metaBuild:"Сборка · {n} дн.",metaFrom:"Из · {v}",expected:"ожидается <b>{rate} / 1 000</b>",passLine20:"порог 20",openBoard:"Открыть на Board ↗",
+alertsEyebrow:"04 — Ежедневные алерты",alertsH:"Получать ежедневный сигнал",alertsLede:"Одно письмо в день: какие ниши приложений растут, с графиками в доказательство. Регистрации считаются против показов — порог: 20 на 1 000.",signupBtn:"Подписаться на алерты",alertsSmallHtml:'Хотите с людьми, а не только с графиками? Присоединяйтесь к <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle на Pathcross</a> — билдеры и тестеры из сообщества DECA встречаются ежедневно.',
+howEyebrow:"05 — Как это работает",howHHtml:'От сигнала до релиза, <span class="grad">открыто.</span>',howLede:"Niche Radar построен по методу DECA Mono — каждый шаг публичен, каждую цифру можно проверить.",
+s1h:"Видеть движение",s1p:"Движок DECA каждый день читает чарты магазинов, отзывы и поиски. Niche Radar показывает ниши в движении с приложениями-доказательствами.",s1l:"Ниши дня",
+s2h:"Сначала задать порог",s2pHtml:"Порог задаётся до любого теста: <strong>20 регистраций на 1 000 показов</strong>. Ниже порога не строится — решает цифра.",s2l:"Попробовать проверку",
+s3h:"Строить открыто",s3p:"Рабочее демо, построенное открыто на публичном агентном API DECA. Код на GitHub, регистрации считаются по-настоящему.",s3l:"Смотреть код",
+s4h:"Отправлять сигнал ежедневно",s4p:"Один сигнал в день для инди-билдеров, которые хотят строить то, что людям уже нужно.",s4l:"Получать ежедневный сигнал",
+footerCreditHtml:"<strong>Сделал Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",footerQuote:"20 регистраций на 1 000 показов. Это мой порог, заданный до любого теста. Ниже порога я бы не стал строить — решает цифра, а не мои чувства после теста.",footerSource:"Данные: публичный агентный API DECA (ниши + идеи), обновляется ежедневно.",
+loadNichesH:"Сканируем чарты…",loadNichesBody:"Читаем сегодняшний скан из DECA.",loadIdeasH:"Составляем идеи…",loadIdeasBody:"Читаем сегодняшние идеи из DECA.",
+nicheEmptyH:"Сегодня нет ниш «{heat}».",nicheEmptyBody:"Радар ничего не нашёл в этом диапазоне — посмотрите другую температуру или вернитесь завтра.",peopleWant:"Люди хотят",ideasDrafted:"Составлено идей: {n}",ideaDrafted:"Составлена 1 идея",noIdeasYet:"Идей пока нет",seeBoard:"Смотреть на DECA Board ↗",charting:"в чартах",
+heatRising:"Растёт",heatSteady:"Стабильно",heatQuiet:"Тихо",
+ariaHome:"Главная Niche Radar",ariaThemeLight:"Переключить на светлую тему",ariaThemeDark:"Переключить на тёмную тему",ariaLang:"Выбрать язык",ariaRadar:"Радар ниш дня. Активируйте точку, чтобы перейти к нише.",ariaBlip:"{name} ({heat}) — перейти к этой нише",ariaFilter:"Фильтр ниш по температуре",ariaSections:"Разделы",ariaEco:"Ссылки экосистемы DECA",ariaStats:"Что DECA прочитал сегодня",ariaImpSlider:"Ползунок показов",ariaSigSlider:"Ползунок регистраций"},
+
+es:{brandSub:"Con tecnología de DECA",live:"LIVE",snapshot:"CAPTURA",navRadar:"Radar",navNiches:"Nichos",navPassline:"Línea",navIdeas:"Ideas",navAlerts:"Alertas",sideNiches:"Nichos de hoy",sideIdeas:"Ideas vs la línea",sideAlerts:"Alertas diarias",ecoLabel:"Ecosistema DECA",apiDocs:"Docs de la API",builtBy:"Creado por Tuna",
+h1Html:'¿Qué nichos están <span class="grad">subiendo</span> hoy?',taglineHtml:"Para builders indie: los nichos de apps en movimiento, <strong>con los gráficos que lo prueban</strong>, leídos en vivo desde el motor de DECA.",ctaNiches:"Nichos de hoy ↓",ctaPassline:"Revisa tu línea",
+datalineLoading:"Cargando el escaneo de hoy desde la API pública de DECA…",datalineLive:"En vivo desde la API pública de agentes de DECA · día de datos <strong>{date}</strong>",datalineSnapshot:"Mostrando la captura del <strong>{date}</strong> — no se pudo conectar con la API en vivo.",scanLive:"Escaneo en vivo",scanSnapshot:"Escaneo captura",radarDay:"Datos · {date}",radarEngine:"Motor DECA",radarHint:"Toca un punto para saltar a ese nicho.",
+statApps:"Apps leídas",statCharts:"Gráficos escaneados",statPockets:"Bolsillos hallados",statRising:"Subiendo en escaneo amplio",
+nichesEyebrow:"01 — Nichos de hoy",nichesH:"Hoy en el radar",nichesLede:"Cada nicho que el motor de DECA encontró hoy, el más caliente primero — con las apps en gráficos que lo prueban y lo que la gente pide.",nichesNote:"Nota: los {n} bolsillos en subida están en el escaneo amplio de DECA; ninguno de los {total} nichos de hoy está marcado como en subida todavía.",chipAll:"Todos los nichos",
+passEyebrow:"02 — Línea de paso",passH:"La línea, fijada antes de la prueba",passLedeHtml:"El motor de DECA fija la línea antes de que empiece una prueba, así un resultado débil nunca se puede maquillar como victoria. La mía: <strong>20 registros por 1.000 impresiones</strong>. Por debajo, no lo construiría. Mueve los controles y prueba tus números:",impressions:"Impresiones",signups:"Registros",verdictPass:"PASA",verdictFail:"NO PASA",rateAbove:"<strong>{rate} registros por 1.000 impresiones</strong> — por encima de la línea de 20. Vale la pena construirlo.",rateBelow:"<strong>{rate} registros por 1.000 impresiones</strong> — por debajo de la línea de 20. No lo construiría.",rateEnter:"Introduce impresiones para ver el veredicto.",gaugeLine:"línea · 20",gaugeMax:"{n} por 1.000",
+ideasEyebrow:"03 — Ideas vs la línea",ideasH:"Ideas del escaneo de hoy",ideasLedeHtml:"Ideas de apps que DECA redactó desde los nichos de hoy, cada una con su tasa de registro esperada frente a la misma línea de <strong>20 por 1.000</strong> — antes de que nadie construya nada.",ideasEmptyH:"Aún no hay ideas redactadas hoy.",ideasEmptyBody:"DECA las redacta desde el escaneo del día — mira el Board.",metaVerdict:"Veredicto · {v}",metaBuild:"Construcción · {n} días",metaFrom:"De · {v}",expected:"esperado <b>{rate} / 1.000</b>",passLine20:"línea 20",openBoard:"Abrir en Board ↗",
+alertsEyebrow:"04 — Alertas diarias",alertsH:"Recibe la señal diaria",alertsLede:"Un correo al día: qué nichos de apps están subiendo, con los gráficos que lo prueban. Los registros se cuentan contra impresiones — línea: 20 por 1.000.",signupBtn:"Regístrate para alertas diarias",alertsSmallHtml:'¿Lo quieres con gente, no solo gráficos? Únete al <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle en Pathcross</a> — builders y testers de la comunidad DECA se reúnen a diario.',
+howEyebrow:"05 — Cómo funciona",howHHtml:'De la señal al lanzamiento, <span class="grad">en abierto.</span>',howLede:"Niche Radar se construye al estilo DECA Mono — cada paso público, cada número comprobable.",
+s1h:"Ver qué se mueve",s1p:"El motor de DECA lee cada día los gráficos de las tiendas, reseñas y búsquedas. Niche Radar muestra los nichos en movimiento, con apps de prueba.",s1l:"Nichos de hoy",
+s2h:"Fijar la línea primero",s2pHtml:"La línea se fija antes de cualquier prueba: <strong>20 registros por 1.000 impresiones</strong>. Por debajo de la línea, no se construye — decide el número.",s2l:"Prueba el verificador",
+s3h:"Construir en abierto",s3p:"Una demo funcional, construida en abierto sobre la API pública de agentes de DECA. Código en GitHub, registros contados de verdad.",s3l:"Ver el código",
+s4h:"Enviar la señal a diario",s4p:"Una señal al día para builders indie que prefieren construir lo que la gente ya quiere.",s4l:"Recibe la señal diaria",
+footerCreditHtml:"<strong>Creado por Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",footerQuote:"20 registros por 1.000 impresiones. Esa es mi línea, fijada antes de cualquier prueba. Por debajo de la línea, no lo construiría — decide el número, no mis sentimientos después de la prueba.",footerSource:"Datos: API pública de agentes de DECA (nichos + ideas), actualizada a diario.",
+loadNichesH:"Escaneando los gráficos…",loadNichesBody:"Leyendo el escaneo de hoy de DECA.",loadIdeasH:"Redactando ideas…",loadIdeasBody:"Leyendo las ideas de hoy de DECA.",
+nicheEmptyH:"Hoy no hay nichos {heat}.",nicheEmptyBody:"El radar no encontró ninguno en esta banda — prueba otro calor o vuelve mañana.",peopleWant:"La gente quiere",ideasDrafted:"{n} ideas redactadas",ideaDrafted:"1 idea redactada",noIdeasYet:"Aún sin ideas",seeBoard:"Ver en DECA Board ↗",charting:"en gráficos",
+heatRising:"Subiendo",heatSteady:"Estable",heatQuiet:"Tranquilo",
+ariaHome:"Inicio de Niche Radar",ariaThemeLight:"Cambiar a modo claro",ariaThemeDark:"Cambiar a modo oscuro",ariaLang:"Elegir idioma",ariaRadar:"Radar de nichos de hoy. Activa un punto para saltar a ese nicho.",ariaBlip:"{name} ({heat}) — saltar a este nicho",ariaFilter:"Filtrar nichos por calor",ariaSections:"Secciones",ariaEco:"Enlaces del ecosistema DECA",ariaStats:"Qué leyó DECA hoy",ariaImpSlider:"Control de impresiones",ariaSigSlider:"Control de registros"},
+
+pt:{brandSub:"Com tecnologia DECA",live:"LIVE",snapshot:"CAPTURA",navRadar:"Radar",navNiches:"Nichos",navPassline:"Linha",navIdeas:"Ideias",navAlerts:"Alertas",sideNiches:"Nichos de hoje",sideIdeas:"Ideias vs a linha",sideAlerts:"Alertas diários",ecoLabel:"Ecossistema DECA",apiDocs:"Docs da API",builtBy:"Criado por Tuna",
+h1Html:'Quais nichos estão <span class="grad">subindo</span> hoje?',taglineHtml:"Para builders indie: os nichos de apps em movimento, <strong>com os gráficos para provar</strong>, lidos ao vivo do motor da DECA.",ctaNiches:"Nichos de hoje ↓",ctaPassline:"Confira sua linha",
+datalineLoading:"Carregando a varredura de hoje da API pública da DECA…",datalineLive:"Ao vivo da API pública de agentes da DECA · dia dos dados <strong>{date}</strong>",datalineSnapshot:"Mostrando a captura de <strong>{date}</strong> — não foi possível conectar à API ao vivo.",scanLive:"Varredura ao vivo",scanSnapshot:"Varredura captura",radarDay:"Dados · {date}",radarEngine:"Motor DECA",radarHint:"Toque em um ponto para ir àquele nicho.",
+statApps:"Apps lidos",statCharts:"Gráficos varridos",statPockets:"Bolsões achados",statRising:"Subindo na varredura ampla",
+nichesEyebrow:"01 — Nichos de hoje",nichesH:"Hoje no radar",nichesLede:"Cada nicho que o motor da DECA encontrou hoje, o mais quente primeiro — com os apps nos gráficos que provam e o que as pessoas pedem.",nichesNote:"Nota: os {n} bolsões em alta estão na varredura ampla da DECA; nenhum dos {total} nichos de hoje está marcado como em alta ainda.",chipAll:"Todos os nichos",
+passEyebrow:"02 — Linha de corte",passH:"A linha, definida antes do teste",passLedeHtml:"O motor da DECA define a linha antes de um teste começar, para um resultado fraco nunca virar vitória maquiada. A minha: <strong>20 cadastros por 1.000 impressões</strong>. Abaixo disso, eu não construiria. Arraste os controles e teste seus números:",impressions:"Impressões",signups:"Cadastros",verdictPass:"PASSA",verdictFail:"NÃO PASSA",rateAbove:"<strong>{rate} cadastros por 1.000 impressões</strong> — acima da linha de 20. Vale construir.",rateBelow:"<strong>{rate} cadastros por 1.000 impressões</strong> — abaixo da linha de 20. Eu não construiria.",rateEnter:"Digite as impressões para ver o veredito.",gaugeLine:"linha · 20",gaugeMax:"{n} por 1.000",
+ideasEyebrow:"03 — Ideias vs a linha",ideasH:"Ideias da varredura de hoje",ideasLedeHtml:"Ideias de apps que a DECA rascunhou dos nichos de hoje, cada uma com sua taxa de cadastro esperada contra a mesma linha de <strong>20 por 1.000</strong> — antes de alguém construir qualquer coisa.",ideasEmptyH:"Nenhuma ideia rascunhada hoje ainda.",ideasEmptyBody:"A DECA rascunha a partir da varredura do dia — veja o Board.",metaVerdict:"Veredito · {v}",metaBuild:"Construção · {n} dias",metaFrom:"De · {v}",expected:"esperado <b>{rate} / 1.000</b>",passLine20:"linha 20",openBoard:"Abrir no Board ↗",
+alertsEyebrow:"04 — Alertas diários",alertsH:"Receba o sinal diário",alertsLede:"Um e-mail por dia: quais nichos de apps estão subindo, com os gráficos para provar. Cadastros são contados contra impressões — linha: 20 por 1.000.",signupBtn:"Cadastre-se para alertas diários",alertsSmallHtml:'Quer com pessoas, não só gráficos? Entre no <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle no Pathcross</a> — builders e testers da comunidade DECA se encontram todos os dias.',
+howEyebrow:"05 — Como funciona",howHHtml:'Do sinal ao lançamento, <span class="grad">em aberto.</span>',howLede:"O Niche Radar é construído do jeito DECA Mono — cada passo público, cada número verificável.",
+s1h:"Ver o que se move",s1p:"O motor da DECA lê todos os dias os gráficos das lojas, avaliações e buscas. O Niche Radar mostra os nichos em movimento, com apps de prova.",s1l:"Nichos de hoje",
+s2h:"Definir a linha primeiro",s2pHtml:"A linha é definida antes de qualquer teste: <strong>20 cadastros por 1.000 impressões</strong>. Abaixo da linha, não se constrói — o número decide.",s2l:"Teste o verificador",
+s3h:"Construir em aberto",s3p:"Uma demo funcional, construída em aberto sobre a API pública de agentes da DECA. Código no GitHub, cadastros contados de verdade.",s3l:"Ver o código",
+s4h:"Enviar o sinal diariamente",s4p:"Um sinal por dia para builders indie que preferem construir o que as pessoas já querem.",s4l:"Receba o sinal diário",
+footerCreditHtml:"<strong>Criado por Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong>",footerQuote:"20 cadastros por 1.000 impressões. Essa é minha linha, definida antes de qualquer teste. Abaixo da linha, eu não construiria — o número decide, não meus sentimentos depois do teste.",footerSource:"Dados: API pública de agentes da DECA (nichos + ideias), atualizada diariamente.",
+loadNichesH:"Varrendo os gráficos…",loadNichesBody:"Lendo a varredura de hoje da DECA.",loadIdeasH:"Rascunhando ideias…",loadIdeasBody:"Lendo as ideias de hoje da DECA.",
+nicheEmptyH:"Hoje não há nichos {heat}.",nicheEmptyBody:"O radar não achou nenhum nesta faixa — tente outro calor ou volte amanhã.",peopleWant:"As pessoas querem",ideasDrafted:"{n} ideias rascunhadas",ideaDrafted:"1 ideia rascunhada",noIdeasYet:"Ainda sem ideias",seeBoard:"Ver no DECA Board ↗",charting:"nos gráficos",
+heatRising:"Subindo",heatSteady:"Estável",heatQuiet:"Calmo",
+ariaHome:"Início do Niche Radar",ariaThemeLight:"Mudar para modo claro",ariaThemeDark:"Mudar para modo escuro",ariaLang:"Escolher idioma",ariaRadar:"Radar de nichos de hoje. Ative um ponto para ir àquele nicho.",ariaBlip:"{name} ({heat}) — ir a este nicho",ariaFilter:"Filtrar nichos por calor",ariaSections:"Seções",ariaEco:"Links do ecossistema DECA",ariaStats:"O que a DECA leu hoje",ariaImpSlider:"Controle de impressões",ariaSigSlider:"Controle de cadastros"},
+
+tr:{brandSub:"DECA destekli",live:"LIVE",snapshot:"ANLIK",navRadar:"Radar",navNiches:"Nişler",navPassline:"Baraj",navIdeas:"Fikirler",navAlerts:"Uyarılar",sideNiches:"Bugünün nişleri",sideIdeas:"Fikirler vs baraj",sideAlerts:"Günlük uyarılar",ecoLabel:"DECA ekosistemi",apiDocs:"API belgeleri",builtBy:"Tuna yaptı",
+h1Html:'Bugün hangi nişler <span class="grad">yükseliyor</span>?',taglineHtml:"Bağımsız builder'lar için: hareket halindeki uygulama nişleri, <strong>kanıtlayan grafiklerle</strong>, DECA motorundan canlı okunur.",ctaNiches:"Bugünün nişleri ↓",ctaPassline:"Barajını kontrol et",
+datalineLoading:"Bugünün taraması DECA herkese açık API'sinden yükleniyor…",datalineLive:"DECA herkese açık ajan API'sinden canlı · veri günü <strong>{date}</strong>",datalineSnapshot:"<strong>{date}</strong> anlık görüntüsü gösteriliyor — canlı API'ye şu an ulaşılamadı.",scanLive:"Canlı tarama",scanSnapshot:"Anlık tarama",radarDay:"Veri · {date}",radarEngine:"DECA motoru",radarHint:"O nişe gitmek için bir noktaya dokunun.",
+statApps:"Okunan uygulama",statCharts:"Taranan grafik",statPockets:"Bulunan cep",statRising:"Geniş taramada yükseliyor",
+nichesEyebrow:"01 — Bugünün nişleri",nichesH:"Bugün radarda",nichesLede:"DECA motorunun bugün bulduğu her niş, en sıcağı önce — kanıtlayan grafik uygulamaları ve insanların istedikleriyle birlikte.",nichesNote:"Not: yükselen {n} cep DECA'nın geniş taramasındadır; bugünün {total} nişinden hiçbiri henüz yükselen olarak işaretlenmedi.",chipAll:"Tüm nişler",
+passEyebrow:"02 — Baraj",passH:"Baraj, testten önce konur",passLedeHtml:"DECA motoru barajı test başlamadan önce koyar, böylece zayıf bir sonuç asla zafere çevrilemez. Benimki: <strong>1.000 gösterimde 20 kayıt</strong>. Altındaysa yapmazdım. Kaydırıcıları hareket ettirip kendi sayılarını dene:",impressions:"Gösterim",signups:"Kayıt",verdictPass:"GEÇTİ",verdictFail:"KALDI",rateAbove:"<strong>1.000 gösterimde {rate} kayıt</strong> — 20 barajının üstünde. Yapmaya değer.",rateBelow:"<strong>1.000 gösterimde {rate} kayıt</strong> — 20 barajının altında. Yapmazdım.",rateEnter:"Kararı görmek için gösterim girin.",gaugeLine:"baraj · 20",gaugeMax:"1.000'de {n}",
+ideasEyebrow:"03 — Fikirler vs baraj",ideasH:"Bugünün taramasından fikirler",ideasLedeHtml:"DECA'nın bugünün nişlerinden taslakladığı uygulama fikirleri; her birinin beklenen kayıt oranı aynı <strong>1.000'de 20</strong> barajına karşı ölçülür — kimse bir şey yapmadan önce.",ideasEmptyH:"Bugün henüz fikir taslaklanmadı.",ideasEmptyBody:"DECA bunları günün taramasından taslaklar — Board'a bakın.",metaVerdict:"Karar · {v}",metaBuild:"Yapım · {n} gün",metaFrom:"Kaynak · {v}",expected:"beklenen <b>{rate} / 1.000</b>",passLine20:"baraj 20",openBoard:"Board'da aç ↗",
+alertsEyebrow:"04 — Günlük uyarılar",alertsH:"Günlük sinyali al",alertsLede:"Günde bir e-posta: hangi uygulama nişleri yükseliyor, kanıtlayan grafiklerle. Kayıtlar gösterime karşı sayılır — baraj: 1.000'de 20.",signupBtn:"Günlük uyarılara kaydol",alertsSmallHtml:'Sadece grafiklerle değil, insanlarla mı olsun? Pathcross\'taki <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle</a>\'a katıl — DECA topluluğundan builder ve tester\'lar her gün buluşuyor.',
+howEyebrow:"05 — Nasıl çalışır",howHHtml:'Sinyalden yayına, <span class="grad">açıkta.</span>',howLede:"Niche Radar, DECA Mono usulüyle inşa edilir — her adım herkese açık, her sayı kontrol edilebilir.",
+s1h:"Hareketi gör",s1p:"DECA motoru her gün mağaza grafiklerini, yorumları ve aramaları okur. Niche Radar, hareket halindeki nişleri kanıt uygulamalarla gösterir.",s1l:"Bugünün nişleri",
+s2h:"Önce barajı koy",s2pHtml:"Baraj her testten önce konur: <strong>1.000 gösterimde 20 kayıt</strong>. Barajın altındaysa yapılmaz — sayı karar verir.",s2l:"Kontrol aracını dene",
+s3h:"Açıkta inşa et",s3p:"DECA'nın herkese açık ajan API'si üzerinde açıkta inşa edilmiş, çalışan bir demo. Kod GitHub'da, kayıtlar gerçekten sayılıyor.",s3l:"Kodu gör",
+s4h:"Sinyali her gün gönder",s4p:"İnsanların zaten istediği şeyi yapmayı tercih eden bağımsız builder'lar için günde bir sinyal.",s4l:"Günlük sinyali al",
+footerCreditHtml:"<strong>Tuna (@Tuna_bbh) yaptı, DECA Level 5 Voice.</strong>",footerQuote:"1.000 gösterimde 20 kayıt. Bu, her testten önce koyduğum barajım. Barajın altındaysa yapmazdım — testten sonraki duygularım değil, sayı karar verir.",footerSource:"Veri: DECA herkese açık ajan API'si (nişler + fikirler), her gün yenilenir.",
+loadNichesH:"Grafikler taranıyor…",loadNichesBody:"Bugünün taraması DECA'dan okunuyor.",loadIdeasH:"Fikirler taslaklanıyor…",loadIdeasBody:"Bugünün fikirleri DECA'dan okunuyor.",
+nicheEmptyH:"Bugün {heat} niş yok.",nicheEmptyBody:"Radar bu aralıkta bulamadı — başka bir sıcaklık deneyin veya yarın gelin.",peopleWant:"İnsanlar istiyor",ideasDrafted:"{n} fikir taslaklandı",ideaDrafted:"1 fikir taslaklandı",noIdeasYet:"Henüz fikir yok",seeBoard:"DECA Board'da gör ↗",charting:"grafiklerde",
+heatRising:"Yükseliyor",heatSteady:"Sabit",heatQuiet:"Sakin",
+ariaHome:"Niche Radar ana sayfa",ariaThemeLight:"Açık moda geç",ariaThemeDark:"Koyu moda geç",ariaLang:"Dil seç",ariaRadar:"Bugünün nişlerinin radarı. O nişe gitmek için bir noktayı etkinleştirin.",ariaBlip:"{name} ({heat}) — bu nişe git",ariaFilter:"Nişleri sıcaklığa göre filtrele",ariaSections:"Bölümler",ariaEco:"DECA ekosistem bağlantıları",ariaStats:"DECA bugün ne okudu",ariaImpSlider:"Gösterim kaydırıcısı",ariaSigSlider:"Kayıt kaydırıcısı"}
+};
+var currentLang = "en";
+try { var savedLang = localStorage.getItem("niche-radar-lang"); if (savedLang && I18N[savedLang]) currentLang = savedLang; } catch (e) {}
+function langMeta(){ for (var i=0;i<LANGS.length;i++) if (LANGS[i].code===currentLang) return LANGS[i]; return LANGS[0]; }
+function t(key, vars){
+  var s = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+  if (vars) for (var k in vars) s = s.split("{"+k+"}").join(vars[k]);
+  return s;
+}
+
 var PASS_LINE = 20;
 var SNAPSHOT = {"signals": {"day": "2026-12-15", "read": {"apps": 28075, "charts": 1316, "pockets": 60, "rising": 4}, "count": 10, "signals": [{"id": 9898, "name": "Sorting and Clearing Puzzles", "summary": "Casual puzzle players download or pay for games where they sort clutter, group matching items, or take things apart piece by piece.", "heat": "steady", "apps": [{"name": "Tidy Room!", "url": "https://apps.apple.com/us/app/tidy-room/id6831317859?uo=2", "fact": "27 days old \u00b7 #1 free in Casual games (BR)"}, {"name": "Tidy House: Clean Room Sort", "url": "https://apps.apple.com/us/app/tidy-house-clean-room-sort/id6829605223?uo=2", "fact": "27 days old \u00b7 #1 free in Casual games (GB)"}, {"name": "Happy Tidy Room", "url": "https://apps.apple.com/us/app/happy-tidy-room/id6833767677?uo=2", "fact": "23 days old \u00b7 #13 free in Casual games (GB)"}], "people_want": ["A cozy mobile sorting game with calmer visuals and straightforward grouping instead of having to move pieces around to make them fit."], "ideas": 3}, {"id": 9899, "name": "Paid mobile games", "summary": "Players pay upfront for mobile games across several genres, from action and strategy to chess and mystery puzzles.", "heat": "steady", "apps": [{"name": "Vampire Crawlers", "url": "https://apps.apple.com/us/app/vampire-crawlers/id6749456796?uo=2", "fact": "64 days old \u00b7 #2 paid in Card games (BR)"}, {"name": "Slots & Daggers", "url": "https://apps.apple.com/us/app/slots-daggers/id6762803589?uo=2", "fact": "120 days old \u00b7 #3 paid in Role Playing games (DE)"}, {"name": "Chess Lore: Pixel RPG Story", "url": "https://apps.apple.com/us/app/chess-lore-pixel-rpg-story/id6807350819?uo=2", "fact": "81 days old \u00b7 #5 paid in Board games (ID)"}], "people_want": ["One Android player asks for complete games without microtransactions or energy systems to play while rebuilding their computer."], "ideas": 3}, {"id": 9900, "name": "Daily rare-answer trivia games", "summary": "Trivia fans play seven daily prompts where uncommon correct answers send them deeper into a virtual ocean.", "heat": "steady", "apps": [{"name": "Farout - Daily Trivia Dive", "url": "https://apps.apple.com/us/app/farout-daily-trivia-dive/id6813899322?uo=2", "fact": "76 days old \u00b7 #9 grossing in Trivia games (GB)"}, {"name": "Krillio: Rare Trivia", "url": "https://apps.apple.com/us/app/krillio-rare-trivia/id6840410630?uo=2", "fact": "15 days old \u00b7 #1 free in Trivia games (GB)"}, {"name": "Brillion - Daily Trivia Dive", "url": "https://apps.apple.com/us/app/brillion-daily-trivia-dive/id6838256868?uo=2", "fact": "15 days old \u00b7 #26 grossing in Trivia games (US)"}], "people_want": ["More than one answer per prompt eligible for the One in a Krillion tier."], "ideas": 3}, {"id": 9901, "name": "Fantasy progression RPGs", "summary": "These games are for fantasy RPG players who enjoy growing stronger through battles, collecting rewards, and often making progress while away.", "heat": "steady", "apps": [{"name": "Clover Tales: Idle Adventure", "url": "https://apps.apple.com/us/app/clover-tales-idle-adventure/id6805021521?uo=2", "fact": "13 days old \u00b7 #15 grossing in Adventure games (BR)"}, {"name": "Cheeky Lord:Idle RPG", "url": "https://apps.apple.com/id/app/cheeky-lord-idle-rpg/id6755874456?uo=2", "fact": "14 days old \u00b7 #15 grossing in Role Playing games (ID)"}, {"name": "Ashes of the Leaf", "url": "https://apps.apple.com/br/app/ashes-of-the-leaf/id6811903119?uo=2", "fact": "23 days old \u00b7 #26 grossing in Adventure games (VN)"}], "people_want": [], "ideas": 3}, {"id": 9902, "name": "Mobile coding tools", "summary": "Developers use these apps to edit code or work with coding agents from an iPhone or iPad.", "heat": "steady", "apps": [{"name": "HAPI: vibe coding anywhere", "url": "https://apps.apple.com/us/app/hapi-vibe-coding-anywhere/id6805699104?uo=2", "fact": "90 days old \u00b7 #1 paid in Developer Tools (TR)"}, {"name": "OpenCode", "url": "https://apps.apple.com/us/app/opencode/id6788226734?uo=2", "fact": "17 days old \u00b7 #7 free in Developer Tools (DE)"}, {"name": "Freebuff: AI Code & Chat", "url": "https://apps.apple.com/us/app/freebuff-ai-code-chat/id6808416358?uo=2", "fact": "39 days old \u00b7 #18 free in Developer Tools (GB)"}], "people_want": ["An IDE-style file tree, file-by-file diffs, and selective staging in Claude Code\u2019s mobile review interface."], "ideas": 3}, {"id": 9903, "name": "Turkish role simulation games", "summary": "Players in Turkey are downloading or paying for games that let them run local shops, govern an Istanbul district, or navigate prison life.", "heat": "quiet", "apps": [{"name": "Bi \u00c7ay?: \u00c7ay Oca\u011f\u0131 Sim\u00fclat\u00f6r\u00fc", "url": "https://apps.apple.com/de/app/bi-%C3%A7ay-%C3%A7ay-oca%C4%9F%C4%B1-sim%C3%BClat%C3%B6r%C3%BC/id6840003543?uo=2", "fact": "16 days old \u00b7 #20 grossing in Simulation games (TR)"}, {"name": "Bi D\u00fcr\u00fcm?: D\u00f6nerci Sim\u00fclat\u00f6r\u00fc", "url": "https://apps.apple.com/tr/app/bi-d%C3%BCr%C3%BCm-d%C3%B6nerci-sim%C3%BClat%C3%B6r%C3%BC/id6842427947?uo=2", "fact": "9 days old \u00b7 #8 free in Simulation games (TR)"}, {"name": "Eczac\u0131: Eczane Sim\u00fclat\u00f6r\u00fc", "url": "https://apps.apple.com/de/app/eczac%C4%B1-eczane-sim%C3%BClat%C3%B6r%C3%BC/id6816291964?uo=2", "fact": "78 days old \u00b7 #7 paid in Casual games (TR)"}], "people_want": [], "ideas": 0}, {"id": 9904, "name": "World Maps With Live Cameras", "summary": "Travelers and curious viewers download or pay for maps that let them explore places remotely and watch live webcam feeds.", "heat": "steady", "apps": [{"name": "OrbiScope", "url": "https://apps.apple.com/us/app/orbiscope/id6810490991?uo=2", "fact": "89 days old \u00b7 #5 free in Travel (US)"}, {"name": "CamRoam: Live Map & GPS", "url": "https://apps.apple.com/us/app/camroam-live-map-gps/id6801191530?uo=2", "fact": "117 days old \u00b7 #7 free in Travel (US)"}, {"name": "Mapora: GPS Maps & Live Cams", "url": "https://apps.apple.com/us/app/mapora-gps-maps-live-cams/id6823510530?uo=2", "fact": "45 days old \u00b7 #24 free in Travel (VN)"}], "people_want": ["A working code for free lifetime Pro access."], "ideas": 3}, {"id": 9905, "name": "Indonesian small business simulators", "summary": "Players in Indonesia are downloading or paying for games where they run familiar local businesses like food stalls, boarding houses, and repair shops.", "heat": "quiet", "apps": [{"name": "Warung Life Simulator", "url": "https://apps.apple.com/id/app/warung-life-simulator/id6832916163?uo=2", "fact": "34 days old \u00b7 #4 grossing in Simulation games (ID)"}, {"name": "Papikos Simulator", "url": "https://apps.apple.com/id/app/papikos-simulator/id6841133200?uo=2", "fact": "14 days old \u00b7 #2 free in Simulation games (ID)"}, {"name": "Warteg Simulator", "url": "https://apps.apple.com/id/app/warteg-simulator/id6837507790?uo=2", "fact": "21 days old \u00b7 #24 grossing in Simulation games (ID)"}], "people_want": [], "ideas": 0}, {"id": 9906, "name": "Mobile book reading apps", "summary": "Phone readers are downloading apps to read books and stories, paying for reading tools or access to chapters.", "heat": "steady", "apps": [{"name": "Berry eReader", "url": "https://apps.apple.com/us/app/berry-ereader/id6829520007?uo=2", "fact": "26 days old \u00b7 #4 paid in Books (TR)"}, {"name": "R\u00e9cit: Reading, Unfolded", "url": "https://apps.apple.com/us/app/r%C3%A9cit-reading-unfolded/id6846330083?uo=2", "fact": "3 days old \u00b7 #5 paid in Books (US)"}, {"name": "E-book Folio", "url": "https://apps.apple.com/de/app/e-book-folio/id6826873925?uo=2", "fact": "49 days old \u00b7 #6 paid in Books (ID)"}], "people_want": ["A single Android app that supports both EPUB and PDF."], "ideas": 3}, {"id": 9907, "name": "Mac remote desktop apps", "summary": "Mac owners download these apps to view and control their own Macs from an iPhone or iPad.", "heat": "steady", "apps": [{"name": "Pocket Mac Lab", "url": "https://apps.apple.com/us/app/pocket-mac-lab/id6826478625?uo=2", "fact": "44 days old \u00b7 #2 paid in Productivity (ID)"}, {"name": "DualMac: VNC Remote Desktop", "url": "https://apps.apple.com/us/app/dualmac-vnc-remote-desktop/id6807388587?uo=2", "fact": "85 days old \u00b7 #8 grossing in Developer Tools (US)"}], "people_want": ["A recommendation for an app to access a Mac while away from home to upload YouTube videos and use Claude on the Mac."], "ideas": 3}]}, "ideas": {"day": "2026-12-15", "count": 10, "ideas": [{"id": "92d92083-b66d-4861-b234-00f1310ac0e1", "name": "Tubling", "one_line": "An app for solo cooks that counts portions left after dinner and assigns them to lunches before the next shop.", "verdict": "maybe", "from_signal": "Weekly meal planning apps", "build_days": 10, "expected": {"signup_rate": 0.043, "signup_rate_low": 0.026, "signup_rate_high": 0.064, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/92d92083-b66d-4861-b234-00f1310ac0e1?utm_source=agent&utm_medium=mcp"}, {"id": "8ef37bda-3ecc-4142-bdcf-687e6ffa019f", "name": "Fennlet", "one_line": "A daily quiz game where British birdwatchers name a bird that fits one clue and see who else thought of it.", "verdict": "maybe", "from_signal": "Daily rare-answer trivia games", "build_days": 22, "expected": {"signup_rate": 0.04, "signup_rate_low": 0.024, "signup_rate_high": 0.06, "cost_per_click_usd": 0.77, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/8ef37bda-3ecc-4142-bdcf-687e6ffa019f?utm_source=agent&utm_medium=mcp"}, {"id": "d2d25364-32e2-4a18-8ad8-0ee38b81fb61", "name": "Tivvi", "one_line": "A watch app for adults with attention difficulties that saves a spoken decision for them to replay that evening.", "verdict": "maybe", "from_signal": "All-day Apple Watch recorders", "build_days": 10, "expected": {"signup_rate": 0.039, "signup_rate_low": 0.024, "signup_rate_high": 0.059, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/d2d25364-32e2-4a18-8ad8-0ee38b81fb61?utm_source=agent&utm_medium=mcp"}, {"id": "3100e178-0a50-45a1-8ce9-1122ba3743fc", "name": "Pinwick", "one_line": "An app that lets parents fill gaps in this week\u2019s dinner plan with family favourites and print it for the fridge.", "verdict": "maybe", "from_signal": "Weekly meal planning apps", "build_days": 12, "expected": {"signup_rate": 0.04, "signup_rate_low": 0.024, "signup_rate_high": 0.06, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/3100e178-0a50-45a1-8ce9-1122ba3743fc?utm_source=agent&utm_medium=mcp"}, {"id": "44587b15-2cf1-4842-8e76-aab2ec6c992b", "name": "Nibrook", "one_line": "A chess puzzle game for children who know the pieces but need practice spotting two threats in one move.", "verdict": "maybe", "from_signal": "Paid mobile games", "build_days": 14, "expected": {"signup_rate": 0.035, "signup_rate_low": 0.021, "signup_rate_high": 0.053, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/44587b15-2cf1-4842-8e76-aab2ec6c992b?utm_source=agent&utm_medium=mcp"}, {"id": "74dec7da-e4d5-4b48-8b8e-4c6ace249fae", "name": "Pipfold", "one_line": "A tablet game for toddlers who sort familiar things into baskets by listening to their names.", "verdict": "maybe", "from_signal": "Sorting and Clearing Puzzles", "build_days": 17, "expected": {"signup_rate": 0.038, "signup_rate_low": 0.023, "signup_rate_high": 0.057, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/74dec7da-e4d5-4b48-8b8e-4c6ace249fae?utm_source=agent&utm_medium=mcp"}, {"id": "f8472324-ffaa-4a0c-a57d-39999e9580bb", "name": "Duskfold", "one_line": "An app for occasional players that saves a picture and a next step to remind them where to resume.", "verdict": "maybe", "from_signal": "Unofficial GTA 6 companion apps", "build_days": 9, "expected": {"signup_rate": 0.039, "signup_rate_low": 0.024, "signup_rate_high": 0.059, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/f8472324-ffaa-4a0c-a57d-39999e9580bb?utm_source=agent&utm_medium=mcp"}, {"id": "6d8bf56b-4e59-4d69-a3d3-4f390775dfde", "name": "Pinpip", "one_line": "A bowling game for long-distance couples who take turns playing the same trick shot on separate phones.", "verdict": "maybe", "from_signal": "Bubu and Dudu family games", "build_days": 18, "expected": {"signup_rate": 0.05, "signup_rate_low": 0.03, "signup_rate_high": 0.075, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/6d8bf56b-4e59-4d69-a3d3-4f390775dfde?utm_source=agent&utm_medium=mcp"}, {"id": "6241162d-4fba-4c70-9ad7-7a1e0d3de887", "name": "Pellumi", "one_line": "An iPhone app that lets musicians at the microphone move their Mac's pointer and click small recording controls.", "verdict": "maybe", "from_signal": "Mac remote desktop apps", "build_days": 20, "expected": {"signup_rate": 0.043, "signup_rate_low": 0.026, "signup_rate_high": 0.064, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/6241162d-4fba-4c70-9ad7-7a1e0d3de887?utm_source=agent&utm_medium=mcp"}, {"id": "1ff6fb53-21a3-48a4-b759-76b89a5fdde3", "name": "Brinwick", "one_line": "A card game for commuters who use one thumb to chain moves and steer a ferry through rough water.", "verdict": "maybe", "from_signal": "Paid mobile games", "build_days": 22, "expected": {"signup_rate": 0.033, "signup_rate_low": 0.02, "signup_rate_high": 0.049, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/1ff6fb53-21a3-48a4-b759-76b89a5fdde3?utm_source=agent&utm_medium=mcp"}]}};
 var SIGNALS_URL = "https://app.decalabs.ai/api/agent/signals";
@@ -858,11 +1094,12 @@ function esc(s){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
-function fmt(n){ return Number(n || 0).toLocaleString("en-US"); }
+function fmt(n){ return Number(n || 0).toLocaleString(langMeta().locale); }
+function fmtRate(n){ return Number(n).toLocaleString(langMeta().locale,{minimumFractionDigits:1,maximumFractionDigits:1}); }
 function prettyDay(day){
   var d = new Date(day + "T00:00:00Z");
   if (isNaN(d)) return day;
-  return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+  return d.toLocaleDateString(langMeta().locale,{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
 }
 
 /* ---------- count-up stats ---------- */
@@ -886,15 +1123,16 @@ var allSignals = [];
 var activeHeat = "all";
 
 function heatOf(s){ return String(s.heat || "steady").toLowerCase(); }
+function heatLabel(heat){ return t(heat === "rising" ? "heatRising" : heat === "quiet" ? "heatQuiet" : "heatSteady"); }
 function heatBadge(heat){
-  var label = heat === "rising" ? "Rising" : heat === "quiet" ? "Quiet" : "Steady";
+  var label = heatLabel(heat);
   return '<span class="badge ' + esc(heat) + '"><i></i>' + label + "</span>";
 }
 
 function proofRow(a){
   var fact = String(a.fact || "");
   var parts = fact.split("·").map(function(x){ return x.trim(); }).filter(Boolean);
-  var rank = parts.length > 1 ? parts.slice(1).join(" · ") : "charting";
+  var rank = parts.length > 1 ? parts.slice(1).join(" · ") : t("charting");
   var age = parts.length > 1 ? parts[0] : fact;
   return "<li>" +
     '<span class="rank-chip" title="' + esc(rank) + '">' + esc(rank) + "</span>" +
@@ -905,7 +1143,7 @@ function proofRow(a){
 function nicheCard(s){
   var apps = (s.apps || []).slice(0,3).map(proofRow).join("");
   var want = (s.people_want && s.people_want[0])
-    ? '<div class="want"><span>People want</span><q>' + esc(s.people_want[0]) + "</q></div>" : "";
+    ? '<div class="want"><span>' + esc(t("peopleWant")) + '</span><q>' + esc(s.people_want[0]) + "</q></div>" : "";
   var ideas = Number(s.ideas || 0);
   return '<article class="card" id="niche-' + esc(s.id) + '">' +
     '<div class="card-top"><h3>' + esc(s.name) + "</h3>" + heatBadge(heatOf(s)) + "</div>" +
@@ -913,8 +1151,8 @@ function nicheCard(s){
     (apps ? '<ul class="proof">' + apps + "</ul>" : "") +
     want +
     '<div class="card-foot"><span class="ideas-pill">' +
-      (ideas ? ideas + (ideas === 1 ? " idea" : " ideas") + " drafted" : "No ideas yet") +
-    '</span><a href="' + BOARD_URL + '" target="_blank" rel="noopener">See on DECA Board ↗</a></div>' +
+      (ideas ? (ideas === 1 ? t("ideaDrafted") : t("ideasDrafted",{n:fmt(ideas)})) : t("noIdeasYet")) +
+    '</span><a href="' + BOARD_URL + '" target="_blank" rel="noopener">' + esc(t("seeBoard")) + '</a></div>' +
   "</article>";
 }
 
@@ -924,8 +1162,8 @@ function renderNiches(){
     return activeHeat === "all" || heatOf(s) === activeHeat;
   });
   if (!list.length){
-    grid.innerHTML = '<div class="state"><b>No ' + esc(activeHeat) + ' niches today.</b><br>' +
-      "The radar found none in this band — check another heat, or come back tomorrow.</div>";
+    grid.innerHTML = '<div class="state"><b>' + esc(t("nicheEmptyH",{heat:heatLabel(activeHeat).toLowerCase()})) + '</b><br>' +
+      esc(t("nicheEmptyBody")) + "</div>";
     return;
   }
   grid.innerHTML = list.map(nicheCard).join("");
@@ -972,7 +1210,7 @@ function renderBlips(){
     btn.className = "blip " + heat + (pos[0] > 54 ? " flip" : "");
     btn.style.left = pos[0] + "%";
     btn.style.top = pos[1] + "%";
-    btn.setAttribute("aria-label", s.name + " (" + heat + ") — jump to this niche");
+    btn.setAttribute("aria-label", t("ariaBlip",{name:s.name, heat:heatLabel(heat)}));
     btn.innerHTML = "<span class=\"leader\" aria-hidden=\"true\"></span><i></i><span class=\"tag\">" + esc(shortName(s.name)) + "</span>";
     btn.setAttribute("data-cx", pos[0]);
     btn.setAttribute("data-cy", pos[1]);
@@ -1076,34 +1314,36 @@ function ideaRow(i){
   var markerPct = PASS_LINE / scaleMax * 100;
   return '<article class="idea">' +
     '<div class="idea-head"><div><h3>' + esc(i.name) + "</h3><p>" + esc(i.one_line) + "</p></div>" +
-      '<span class="badge ' + (pass ? "pass" : "fail") + '"><i></i>' + (pass ? "PASS" : "FAIL") + "</span></div>" +
+      '<span class="badge ' + (pass ? "pass" : "fail") + '"><i></i>' + esc(pass ? t("verdictPass") : t("verdictFail")) + "</span></div>" +
     '<div class="idea-meta">' +
-      "<span>Verdict · " + esc(i.verdict || "—") + "</span>" +
-      "<span>Build · " + esc(i.build_days) + " days</span>" +
-      "<span>From · " + esc(i.from_signal) + "</span>" +
+      "<span>" + esc(t("metaVerdict",{v:i.verdict || "—"})) + "</span>" +
+      "<span>" + esc(t("metaBuild",{n:fmt(i.build_days)})) + "</span>" +
+      "<span>" + esc(t("metaFrom",{v:i.from_signal || "—"})) + "</span>" +
     "</div>" +
     "<div>" +
       '<div class="mini-gauge" aria-hidden="true">' +
         '<div class="mini-fill' + (pass ? "" : " fail") + '" style="width:' + fillPct.toFixed(1) + '%"></div>' +
         '<div class="mini-marker" style="left:' + markerPct.toFixed(1) + '%"></div>' +
       "</div>" +
-      '<div class="mini-labels"><span>expected <b>' + rate.toFixed(0) + ' / 1,000</b></span><span>pass line 20</span></div>' +
+      '<div class="mini-labels"><span>' + t("expected",{rate:fmt(Math.round(rate))}) + '</span><span>' + esc(t("passLine20")) + '</span></div>' +
     "</div>" +
-    '<a class="idea-link" href="' + esc(i.url || BOARD_URL) + '" target="_blank" rel="noopener">Open on Board ↗</a>' +
+    '<a class="idea-link" href="' + esc(i.url || BOARD_URL) + '" target="_blank" rel="noopener">' + esc(t("openBoard")) + '</a>' +
   "</article>";
 }
 
 function renderIdeas(ideas){
   var wrap = document.getElementById("idea-rows");
   if (!ideas || !ideas.length){
-    wrap.innerHTML = '<div class="state"><b>No ideas drafted today yet.</b><br>DECA drafts them from the day&rsquo;s scan — check the Board.</div>';
+    wrap.innerHTML = '<div class="state"><b>' + esc(t("ideasEmptyH")) + '</b><br>' + esc(t("ideasEmptyBody")) + '</div>';
     return;
   }
   wrap.innerHTML = ideas.map(ideaRow).join("");
 }
 
 /* ---------- data ---------- */
+var lastData = null;
 function applyData(signals, ideas, isLive){
+  lastData = {signals:signals, ideas:ideas, isLive:isLive};
   var read = signals.read || {};
   countUp(document.getElementById("stat-apps"), read.apps);
   countUp(document.getElementById("stat-charts"), read.charts);
@@ -1111,15 +1351,16 @@ function applyData(signals, ideas, isLive){
   countUp(document.getElementById("stat-rising"), read.rising);
   document.getElementById("dataline").innerHTML =
     '<span class="dot' + (isLive ? "" : " snapshot") + '"></span>' +
-    (isLive
-      ? "Live from the DECA public agent API · data day <strong>" + esc(prettyDay(signals.day)) + "</strong>"
-      : "Showing the snapshot from <strong>" + esc(prettyDay(signals.day)) + "</strong> — the live API could not be reached just now.");
-  document.getElementById("radar-day").textContent = "Data · " + prettyDay(signals.day);
+    t(isLive ? "datalineLive" : "datalineSnapshot", {date:esc(prettyDay(signals.day))});
+  var radarDay = document.getElementById("radar-day");
+  radarDay.removeAttribute("data-i18n");
+  radarDay.textContent = t("radarDay", {date:prettyDay(signals.day)});
   var pill = document.getElementById("live-pill");
-  if (pill && !isLive) pill.innerHTML = "<i style=\"background:var(--amber)\"></i>SNAPSHOT";
+  if (pill) pill.innerHTML = isLive ? "<i></i><span>" + esc(t("live")) + "</span>"
+    : "<i style=\"background:var(--amber)\"></i><span>" + esc(t("snapshot")) + "</span>";
   var scan = document.getElementById("scan-label");
-  if (scan) scan.innerHTML = isLive ? "<i></i>Live scan"
-    : "<i style=\"background:var(--amber);box-shadow:0 0 10px var(--amber)\"></i><span style=\"color:var(--amber)\">Snapshot scan</span>";
+  if (scan) scan.innerHTML = isLive ? "<i></i><span>" + esc(t("scanLive")) + "</span>"
+    : "<i style=\"background:var(--amber);box-shadow:0 0 10px var(--amber)\"></i><span style=\"color:var(--amber)\">" + esc(t("scanSnapshot")) + "</span>";
 
   allSignals = (signals.signals || []).slice().sort(function(a,b){
     return (HEAT_ORDER[heatOf(a)] != null ? HEAT_ORDER[heatOf(a)] : 1) -
@@ -1133,11 +1374,13 @@ function applyData(signals, ideas, isLive){
     el.textContent = "(" + n + ")";
   });
   var risingHere = allSignals.filter(function(s){ return heatOf(s) === "rising"; }).length;
+  var lede = document.getElementById("niches-lede");
   if (!risingHere && Number(read.rising) > 0){
-    document.getElementById("niches-lede").textContent =
-      "Every niche DECA’s engine surfaced today, hottest first — each with the charting apps that prove it and what people are asking for. " +
-      "Note: the " + fmt(read.rising) + " rising pockets are in DECA’s wider scan; none of today’s " +
-      allSignals.length + " surfaced niches is marked rising yet.";
+    lede.removeAttribute("data-i18n");
+    lede.textContent = t("nichesLede") + " " + t("nichesNote", {n:fmt(read.rising), total:fmt(allSignals.length)});
+  } else {
+    lede.setAttribute("data-i18n", "nichesLede");
+    lede.textContent = t("nichesLede");
   }
   renderNiches();
   renderBlips();
@@ -1176,17 +1419,16 @@ function updateChecker(){
   var pass = imp > 0 && rate >= PASS_LINE;
   var scaleMax = Math.max(40, Math.ceil(rate * 1.25 / 10) * 10);
   var verdict = document.getElementById("verdict");
-  verdict.textContent = imp > 0 ? (pass ? "PASS" : "FAIL") : "—";
+  verdict.textContent = imp > 0 ? (pass ? t("verdictPass") : t("verdictFail")) : "—";
   verdict.className = "verdict " + (pass ? "pass" : "fail");
   document.getElementById("rate-line").innerHTML = imp > 0
-    ? "<strong>" + rate.toFixed(1) + " signups per 1,000 impressions</strong> — " +
-      (pass ? "above the line of 20. Worth building." : "below the line of 20. I would not build it.")
-    : "Enter impressions to see the verdict.";
+    ? t(pass ? "rateAbove" : "rateBelow", {rate:fmtRate(rate)})
+    : esc(t("rateEnter"));
   var fill = document.getElementById("gauge-fill");
   fill.style.width = Math.min(100, rate / scaleMax * 100) + "%";
   fill.className = "gauge-fill" + (pass ? "" : " fail");
   document.getElementById("gauge-marker").style.left = (PASS_LINE / scaleMax * 100) + "%";
-  document.getElementById("gauge-max").textContent = scaleMax + " per 1,000";
+  document.getElementById("gauge-max").textContent = t("gaugeMax", {n:fmt(scaleMax)});
 }
 impRange.addEventListener("input", function(){ syncFrom("impRange"); });
 sigRange.addEventListener("input", function(){ syncFrom("sigRange"); });
@@ -1220,10 +1462,8 @@ setActive("radar");
 function syncThemeButtons(){
   var light = document.documentElement.getAttribute("data-theme") === "light";
   document.querySelectorAll("[data-theme-toggle]").forEach(function(btn){
-    btn.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    btn.setAttribute("aria-label", light ? t("ariaThemeDark") : t("ariaThemeLight"));
     btn.setAttribute("aria-pressed", light ? "true" : "false");
-    var label = btn.querySelector(".theme-toggle-label");
-    if (label) label.textContent = light ? "Dark mode" : "Light mode";
   });
   var meta = document.getElementById("theme-color");
   if (meta) meta.setAttribute("content", light ? "#eef2fb" : "#060d24");
@@ -1237,6 +1477,70 @@ document.querySelectorAll("[data-theme-toggle]").forEach(function(btn){
   });
 });
 syncThemeButtons();
+
+
+/* ---------- language selector ---------- */
+function applyStaticI18n(){
+  document.documentElement.setAttribute("lang", currentLang);
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){ el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){ el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+  var cur = document.getElementById("lang-current");
+  if (cur) cur.textContent = langMeta().short;
+  var langBtn = document.getElementById("lang-btn");
+  if (langBtn) langBtn.setAttribute("aria-label", t("ariaLang") + " — " + langMeta().name);
+  var menu = document.getElementById("lang-menu");
+  if (menu) menu.setAttribute("aria-label", t("ariaLang"));
+  if (!lastData){
+    document.getElementById("dataline").innerHTML = '<span class="dot"></span>' + esc(t("datalineLoading"));
+  }
+  syncThemeButtons();
+  updateChecker();
+}
+function buildLangMenu(){
+  var menu = document.getElementById("lang-menu");
+  menu.innerHTML = LANGS.map(function(l){
+    return '<button type="button" role="menuitemradio" data-lang="' + l.code + '" aria-checked="' +
+      (l.code === currentLang ? "true" : "false") + '" lang="' + l.code + '"><span>' + esc(l.name) +
+      '</span><span class="code">' + esc(l.short) + "</span></button>";
+  }).join("");
+  menu.querySelectorAll("[data-lang]").forEach(function(btn){
+    btn.addEventListener("click", function(){ setLanguage(btn.getAttribute("data-lang")); closeLangMenu(); });
+  });
+}
+function setLanguage(code){
+  if (!I18N[code]) return;
+  currentLang = code;
+  try { localStorage.setItem("niche-radar-lang", code); } catch (e) {}
+  applyStaticI18n();
+  buildLangMenu();
+  if (lastData) applyData(lastData.signals, lastData.ideas, lastData.isLive);
+  layoutBlipTags();
+}
+var langMenuOpen = false;
+function closeLangMenu(){
+  langMenuOpen = false;
+  document.getElementById("lang-menu").hidden = true;
+  document.getElementById("lang-btn").setAttribute("aria-expanded", "false");
+}
+document.getElementById("lang-btn").addEventListener("click", function(e){
+  e.stopPropagation();
+  langMenuOpen = !langMenuOpen;
+  document.getElementById("lang-menu").hidden = !langMenuOpen;
+  this.setAttribute("aria-expanded", langMenuOpen ? "true" : "false");
+  if (langMenuOpen){
+    var cur = document.querySelector('#lang-menu [aria-checked="true"]');
+    if (cur) cur.focus();
+  }
+});
+document.addEventListener("click", function(e){
+  if (langMenuOpen && !e.target.closest("#lang-menu") && !e.target.closest("#control-cluster")) closeLangMenu();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && langMenuOpen){ closeLangMenu(); document.getElementById("lang-btn").focus(); }
+});
+buildLangMenu();
+applyStaticI18n();
 
 /* ---------- hero glow follows pointer (desktop, fine pointer only) ---------- */
 if (!REDUCED && window.matchMedia("(pointer:fine)").matches){
