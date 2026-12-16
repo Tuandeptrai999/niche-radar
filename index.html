@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Niche Radar — a daily signal for indie builders</title>
+<meta name="description" content="Which app niches are climbing today, with the charts to prove it. Live from the DECA public agent API.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050b24; --bg2:#081233; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07);
+  --ink:#f2f5ff; --muted:#a9b6dd; --faint:#7c8cbd;
+  --blue:#2b55e8; --blue-bright:#4d7bff; --cyan:#38e1ff; --cyan-dim:rgba(56,225,255,.55);
+  --line:rgba(120,160,255,.20); --line-strong:rgba(56,225,255,.38);
+  --green:#3ee08f; --green-bg:rgba(62,224,143,.13);
+  --amber:#f5b84c; --amber-bg:rgba(245,184,76,.13);
+  --red:#ff7a72; --red-bg:rgba(255,122,114,.13);
+  --grey-bg:rgba(169,182,221,.13);
+  --radius:20px;
+  --shadow:0 24px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-bottom:96px;scroll-padding-top:72px;overflow-x:clip}
+body{margin:0;color:var(--ink);background:var(--bg);
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(900px 560px at 85% -10%,rgba(43,85,232,.42),transparent 62%),
+    radial-gradient(760px 520px at -12% 34%,rgba(56,225,255,.13),transparent 60%),
+    radial-gradient(900px 700px at 55% 112%,rgba(43,85,232,.30),transparent 62%),
+    linear-gradient(180deg,#050b24 0%,#071030 46%,#04081c 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(120,160,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,160,255,.05) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 62% at 50% 0%,#000 30%,transparent 78%);
+          mask-image:radial-gradient(ellipse 90% 62% at 50% 0%,#000 30%,transparent 78%)}
+a{color:var(--cyan)}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.76rem;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--cyan);margin:0 0 14px;display:flex;align-items:center;gap:12px}
+.eyebrow::after{content:"";height:1px;flex:0 0 44px;background:linear-gradient(90deg,var(--cyan-dim),transparent)}
+
+/* ---------- top bar (mobile / tablet) ---------- */
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;
+  padding:10px 16px;background:rgba(5,11,36,.82);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);min-height:44px}
+.mark{flex:none;width:38px;height:38px;display:grid;place-items:center;color:#fff;
+  font-weight:900;font-size:.72rem;line-height:.95;letter-spacing:.02em;text-align:center;
+  background:linear-gradient(145deg,var(--blue-bright),var(--blue) 60%,#173a9e);
+  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+  box-shadow:0 0 24px rgba(77,123,255,.5)}
+.brand b{font-size:1.06rem;font-weight:800;letter-spacing:-.01em;display:block;line-height:1.05}
+.brand span{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
+.topbar .spacer{flex:1}
+.live-pill{display:inline-flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;
+  font-size:.7rem;font-weight:600;letter-spacing:.1em;color:var(--green);
+  border:1px solid rgba(62,224,143,.4);background:var(--green-bg);padding:6px 11px;border-radius:999px}
+.live-pill i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse-dot 1.8s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(62,224,143,.55)}50%{box-shadow:0 0 0 6px rgba(62,224,143,0)}}
+
+/* ---------- shell / sidebar (desktop) ---------- */
+.shell{max-width:1440px;margin:0 auto}
+.sidebar{display:none}
+main{padding:0 20px;min-width:0}
+@media (min-width:1024px){
+  .topbar{display:none}
+  .shell{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;align-items:start}
+  main{padding:0 44px 0 40px}
+  .sidebar{display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh;
+    overflow-y:auto;padding:30px 26px 28px;border-right:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(10,22,64,.66),rgba(5,11,36,.35));backdrop-filter:blur(14px)}
+  .sidebar .brand b{font-size:1.22rem}
+  .side-nav{display:grid;gap:4px}
+  .side-nav a{display:flex;align-items:baseline;gap:12px;padding:11px 13px;border-radius:12px;
+    color:var(--muted);text-decoration:none;font-weight:700;font-size:.97rem;border:1px solid transparent;
+    transition:background .18s,color .18s,border-color .18s}
+  .side-nav a .num{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--faint);letter-spacing:.08em}
+  .side-nav a:hover{color:var(--ink);background:var(--panel)}
+  .side-nav a.active{color:#fff;background:linear-gradient(90deg,rgba(43,85,232,.42),rgba(56,225,255,.10));
+    border-color:var(--line-strong)}
+  .side-nav a.active .num{color:var(--cyan)}
+  .side-label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+  .side-eco{display:grid;gap:2px}
+  .side-eco a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.92rem;
+    padding:8px 13px;border-radius:10px;min-height:38px;display:flex;align-items:center;justify-content:space-between}
+  .side-eco a:hover{color:var(--cyan);background:var(--panel)}
+  .side-card{margin-top:auto;border:1px solid var(--line);border-radius:16px;padding:16px;
+    background:var(--panel);font-size:.88rem;line-height:1.55;color:var(--muted)}
+  .side-card b{color:var(--ink)}
+  .side-card .passline-num{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-weight:700}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:44px 0 30px;overflow:clip}
+.hero::before{content:"";position:absolute;inset:-40px -60px auto auto;width:640px;height:640px;max-width:90vw;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at var(--mx,70%) var(--my,30%),rgba(56,225,255,.16),transparent 62%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;align-items:center;position:relative}
+h1{font-size:clamp(2.7rem,8.5vw,4.9rem);line-height:.96;margin:0 0 18px;font-weight:900;letter-spacing:-.028em}
+h1 .grad{background:linear-gradient(92deg,var(--cyan) 0%,var(--blue-bright) 58%,#9db9ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font-size:clamp(1.05rem,2.6vw,1.28rem);line-height:1.5;color:var(--muted);margin:0 0 26px;max-width:33em}
+.tagline strong{color:var(--ink)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 24px;
+  border-radius:999px;font-weight:800;font-size:.99rem;text-decoration:none;border:1.5px solid transparent;
+  cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s}
+.btn-solid{background:linear-gradient(135deg,var(--blue-bright),var(--blue));color:#fff;
+  box-shadow:0 12px 34px rgba(43,85,232,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-solid:hover{transform:translateY(-2px);box-shadow:0 18px 42px rgba(43,85,232,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-ghost{background:var(--panel);color:var(--ink);border-color:var(--line-strong);backdrop-filter:blur(8px)}
+.btn-ghost:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.dataline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:.92rem;margin:0}
+.dataline .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none;
+  box-shadow:0 0 12px rgba(62,224,143,.8)}
+.dataline .dot.snapshot{background:var(--amber);box-shadow:0 0 12px rgba(245,184,76,.8)}
+.dataline strong{color:var(--ink)}
+
+/* radar panel */
+.radar-panel{border:1px solid var(--line-strong);border-radius:26px;padding:18px 18px 14px;
+  background:linear-gradient(165deg,rgba(20,40,110,.55),rgba(6,13,42,.72));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(14px)}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--faint)}
+.radar-head .scan{color:var(--cyan);display:inline-flex;align-items:center;gap:8px}
+.radar-head .scan i{width:8px;height:8px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 10px var(--cyan);animation:pulse-dot 1.8s ease-in-out infinite}
+.radar{position:relative;width:min(500px,100%);aspect-ratio:1;margin:0 auto;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,225,255,.10) 0%,rgba(43,85,232,.08) 52%,rgba(4,8,28,.35) 100%);
+  border:1.5px solid rgba(56,225,255,.45);
+  box-shadow:0 0 0 8px rgba(56,225,255,.04),0 0 70px rgba(43,85,232,.45),inset 0 0 60px rgba(43,85,232,.35)}
+.radar .ring{position:absolute;border:1px solid rgba(120,180,255,.30);border-radius:50%}
+.radar .ring.r1{inset:16.6%}.radar .ring.r2{inset:33.3%}
+.radar .cross-h,.radar .cross-v{position:absolute;background:rgba(120,180,255,.22)}
+.radar .cross-h{left:0;right:0;top:50%;height:1px}
+.radar .cross-v{top:0;bottom:0;left:50%;width:1px}
+.radar .diag{position:absolute;left:50%;top:50%;width:141%;height:1px;background:rgba(120,180,255,.13);
+  transform:translate(-50%,-50%) rotate(45deg)}
+.radar .diag.d2{transform:translate(-50%,-50%) rotate(-45deg)}
+.sweep{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(56,225,255,.5),rgba(56,225,255,.14) 46deg,transparent 96deg,transparent 360deg);
+  animation:sweep 5.5s linear infinite}
+.sweep::after{content:"";position:absolute;left:50%;top:0;width:2px;height:50%;
+  background:linear-gradient(180deg,var(--cyan),transparent);transform:translateX(-50%);
+  filter:drop-shadow(0 0 6px var(--cyan))}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.radar-core{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;
+  transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 0 5px rgba(56,225,255,.3),0 0 26px var(--cyan)}
+.blip{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:0;background:none;cursor:pointer;
+  display:grid;place-items:center;z-index:3;padding:0}
+.blip i{width:11px;height:11px;border-radius:50%;background:var(--cyan);
+  box-shadow:0 0 0 5px rgba(56,225,255,.18),0 0 16px rgba(56,225,255,.9);transition:transform .15s}
+.blip:hover i,.blip:focus-visible i{transform:scale(1.5)}
+.blip.rising i{background:var(--green);box-shadow:0 0 0 5px rgba(62,224,143,.2),0 0 18px rgba(62,224,143,.95);
+  animation:blip-pulse 2s ease-in-out infinite}
+.blip.steady i{background:var(--amber);box-shadow:0 0 0 5px rgba(245,184,76,.16),0 0 14px rgba(245,184,76,.85)}
+.blip.quiet i{background:#93a5d4;box-shadow:0 0 0 4px rgba(147,165,212,.14),0 0 10px rgba(147,165,212,.7)}
+@keyframes blip-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+.blip .tag{position:absolute;left:24px;top:50%;transform:translateY(-50%);white-space:nowrap;
+  font-family:"IBM Plex Mono",monospace;font-size:.64rem;font-weight:600;letter-spacing:.02em;color:#dbe7ff;
+  background:rgba(4,10,34,.85);border:1px solid rgba(120,180,255,.35);border-radius:7px;padding:3px 7px;
+  pointer-events:none}
+.blip.flip .tag{left:auto;right:24px}
+.radar-legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;padding:12px 2px 4px;
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.radar-legend span{display:inline-flex;align-items:center;gap:7px}
+.radar-legend i{width:9px;height:9px;border-radius:50%}
+.radar-legend .lg-rising{background:var(--green);box-shadow:0 0 10px rgba(62,224,143,.9)}
+.radar-legend .lg-steady{background:var(--amber);box-shadow:0 0 10px rgba(245,184,76,.9)}
+.radar-legend .lg-quiet{background:#93a5d4}
+.radar-hint{text-align:center;color:var(--faint);font-size:.82rem;margin:4px 0 2px}
+
+/* ---------- stat tiles ---------- */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:6px 0 4px}
+.stat{min-width:0;border:1px solid var(--line);border-radius:18px;padding:18px 18px 15px;
+  background:linear-gradient(160deg,var(--panel2),var(--panel));backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.stat b{display:block;font-size:clamp(1.7rem,5vw,2.35rem);font-weight:900;letter-spacing:-.02em;line-height:1;
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff,#b9ccff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;margin-top:7px;font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.stat.hot b{background:linear-gradient(180deg,#b8ffd9,var(--green));-webkit-background-clip:text;background-clip:text}
+
+/* ---------- sections ---------- */
+section{padding:52px 0 6px;scroll-margin-top:76px}
+h2{font-size:clamp(1.85rem,4.6vw,2.6rem);margin:0 0 10px;font-weight:900;letter-spacing:-.022em;line-height:1.05}
+.lede{color:var(--muted);font-size:1.03rem;line-height:1.6;margin:0 0 24px;max-width:46em}
+.lede strong{color:var(--ink)}
+
+.chips-wrap{position:sticky;top:58px;z-index:40;margin:0 -20px 22px;padding:10px 20px;
+  background:rgba(5,11,36,.85);backdrop-filter:blur(16px);border-block:1px solid var(--line)}
+.chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:46px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--panel);color:var(--muted);font-weight:800;font-size:.94rem;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;transition:all .16s}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.85}
+.chip:hover{color:var(--ink);border-color:var(--line-strong)}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--blue-bright),var(--blue));
+  border-color:transparent;color:#fff;box-shadow:0 10px 28px rgba(43,85,232,.5)}
+.chip .count{font-family:"IBM Plex Mono",monospace;font-size:.76rem;opacity:.8}
+
+/* niche cards */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.card{min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+  background:linear-gradient(165deg,var(--panel2),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;gap:14px;
+  scroll-margin-top:150px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card.flash{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan-dim),0 0 44px rgba(56,225,255,.35)}
+.card h3{margin:0;font-size:1.28rem;line-height:1.22;letter-spacing:-.012em;font-weight:800}
+.card>p{margin:0;color:var(--muted);line-height:1.58;font-size:.97rem}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.badge{flex:none;display:inline-flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;
+  font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;
+  border:1px solid transparent}
+.badge i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.rising{background:var(--green-bg);color:var(--green);border-color:rgba(62,224,143,.4)}
+.badge.rising i{animation:blip-pulse 1.6s ease-in-out infinite}
+.badge.steady{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,184,76,.35)}
+.badge.quiet{background:var(--grey-bg);color:var(--muted);border-color:var(--line)}
+.badge.pass{background:var(--green-bg);color:var(--green);border-color:rgba(62,224,143,.45)}
+.badge.fail{background:var(--red-bg);color:var(--red);border-color:rgba(255,122,114,.4)}
+.proof{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.proof li{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;background:rgba(4,10,34,.45);
+  border:1px solid rgba(120,160,255,.14);border-radius:13px;padding:10px 13px;min-height:48px}
+.rank-chip{flex:none;font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(56,225,255,.4);background:rgba(56,225,255,.09);border-radius:8px;padding:4px 8px;
+  max-width:100%;line-height:1.35}
+.proof .app{min-width:0;width:100%;order:-1}
+.proof a{font-weight:700;text-decoration:none;color:var(--ink);display:block;
+  line-height:1.35}
+.proof a:hover{color:var(--cyan)}
+.proof .fact{display:block;color:var(--faint);font-size:.82rem;margin-top:1px}
+.want{position:relative;border:1px solid rgba(56,225,255,.22);border-radius:14px;
+  background:linear-gradient(150deg,rgba(56,225,255,.08),rgba(43,85,232,.06));
+  padding:14px 16px 14px 20px;font-size:.96rem;line-height:1.55;color:#e3ebff}
+.want::before{content:"“";position:absolute;left:8px;top:-6px;font-size:1.9rem;color:var(--cyan);font-weight:900}
+.want span{display:block;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--cyan);margin:0 0 5px 8px}
+.want q{quotes:none;margin-left:8px;display:block}
+.card-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding-top:14px;border-top:1px solid var(--line);font-size:.9rem}
+.card-foot a{font-weight:800;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;color:var(--cyan)}
+.card-foot a:hover{text-decoration:underline}
+.ideas-pill{font-family:"IBM Plex Mono",monospace;font-size:.74rem;font-weight:600;color:var(--muted);
+  border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px}
+.state{border:1.5px dashed var(--line-strong);border-radius:var(--radius);padding:38px 24px;text-align:center;
+  color:var(--muted);line-height:1.65;background:var(--panel)}
+.state b{color:var(--ink)}
+
+/* ---------- pass line checker ---------- */
+.checker{position:relative;overflow:hidden;border:1px solid var(--line-strong);border-radius:28px;
+  padding:clamp(26px,5vw,46px);
+  background:linear-gradient(160deg,rgba(24,48,128,.72),rgba(6,13,42,.88));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.1)}
+.checker::before{content:"";position:absolute;inset:auto -20% -70% auto;width:560px;height:560px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,225,255,.20),transparent 65%);pointer-events:none}
+.checker .lede{color:#c3d2ff}
+.checker-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-items:center;position:relative}
+.fields{display:grid;gap:26px}
+.field label{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;margin:0 0 10px;font-size:.98rem}
+.field label output{font-family:"IBM Plex Mono",monospace;color:var(--cyan);font-size:1.05rem}
+.field-row{display:flex;gap:14px;align-items:center}
+.field input[type="number"]{width:118px;flex:none;min-height:52px;border-radius:13px;
+  border:1.5px solid var(--line-strong);background:rgba(4,10,34,.6);color:#fff;
+  font:inherit;font-size:1.12rem;font-weight:800;padding:10px 14px;font-variant-numeric:tabular-nums}
+.field input[type="range"]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;
+  background:linear-gradient(90deg,var(--blue-bright),var(--cyan));outline-offset:6px;cursor:pointer}
+.field input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;
+  background:#fff;border:4px solid var(--blue);box-shadow:0 4px 18px rgba(56,225,255,.65);cursor:grab}
+.field input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;
+  background:#fff;border:4px solid var(--blue);box-shadow:0 4px 18px rgba(56,225,255,.65);cursor:grab}
+.verdict{font-size:clamp(3.4rem,11vw,5rem);font-weight:900;letter-spacing:-.03em;line-height:.95;margin:0 0 8px}
+.verdict.pass{color:var(--green);text-shadow:0 0 44px rgba(62,224,143,.55)}
+.verdict.fail{color:var(--red);text-shadow:0 0 44px rgba(255,122,114,.5)}
+.rate-line{font-size:1.06rem;color:#dbe4ff;margin:0;line-height:1.55}
+.rate-line strong{color:#fff;font-variant-numeric:tabular-nums}
+.gauge{position:relative;height:20px;border-radius:999px;background:rgba(255,255,255,.13);
+  margin:44px 0 12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.gauge-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(90deg,#1d9e63,var(--green));box-shadow:0 0 22px rgba(62,224,143,.65);
+  transition:width .4s cubic-bezier(.22,1,.36,1)}
+.gauge-fill.fail{background:linear-gradient(90deg,#c73e36,var(--red));box-shadow:0 0 22px rgba(255,122,114,.55)}
+.gauge-marker{position:absolute;top:-10px;bottom:-10px;width:4px;margin-left:-2px;background:var(--amber);
+  border-radius:3px;box-shadow:0 0 16px rgba(245,184,76,.9);transition:left .4s cubic-bezier(.22,1,.36,1)}
+.gauge-marker span{position:absolute;top:-30px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font-family:"IBM Plex Mono",monospace;font-size:.74rem;font-weight:700;color:var(--amber);
+  background:rgba(4,10,34,.85);border:1px solid rgba(245,184,76,.45);padding:3px 9px;border-radius:7px}
+.gauge-scale{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;
+  font-size:.76rem;color:var(--faint)}
+
+/* ---------- ideas ---------- */
+.idea-rows{display:grid;gap:14px}
+.idea{min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;
+  background:linear-gradient(165deg,var(--panel2),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  display:grid;gap:12px;transition:transform .2s,border-color .2s}
+.idea h3{margin:0;font-size:1.18rem;font-weight:800;letter-spacing:-.01em}
+.idea p{margin:4px 0 0;color:var(--muted);line-height:1.55;font-size:.95rem}
+.idea-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.idea-meta{display:flex;flex-wrap:wrap;gap:7px}
+.idea-meta span{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:rgba(4,10,34,.4)}
+.mini-gauge{position:relative;height:11px;border-radius:999px;background:rgba(255,255,255,.11);margin:14px 0 7px}
+.mini-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(90deg,#1d9e63,var(--green));box-shadow:0 0 14px rgba(62,224,143,.5)}
+.mini-fill.fail{background:linear-gradient(90deg,#c73e36,var(--red));box-shadow:0 0 14px rgba(255,122,114,.45)}
+.mini-marker{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--amber);
+  border-radius:2px;box-shadow:0 0 10px rgba(245,184,76,.85)}
+.mini-labels{display:flex;justify-content:space-between;gap:10px;font-family:"IBM Plex Mono",monospace;
+  font-size:.74rem;color:var(--faint)}
+.mini-labels b{color:var(--ink)}
+.idea-link{font-weight:800;text-decoration:none;color:var(--cyan);min-height:40px;
+  display:inline-flex;align-items:center}
+.idea-link:hover{text-decoration:underline}
+
+/* ---------- alerts + ecosystem ---------- */
+.alerts{border:1px solid var(--line-strong);border-radius:28px;padding:clamp(26px,5vw,46px);
+  background:linear-gradient(160deg,rgba(20,40,110,.55),rgba(6,13,42,.8));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.09)}
+.signup-btn{min-height:56px;padding:14px 32px;font-size:1.02rem}
+@media (max-width:560px){.signup-btn{width:100%}}
+.smallprint{font-size:.88rem;color:var(--muted);line-height:1.6;margin:20px 0 0;max-width:52em}
+.eco{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.eco a{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:18px;
+  padding:18px 20px;text-decoration:none;color:var(--ink);min-height:64px;
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  transition:transform .18s,border-color .18s}
+.eco a:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.eco .eco-ic{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(77,123,255,.5),rgba(56,225,255,.18));
+  border:1px solid var(--line-strong);color:var(--cyan)}
+.eco .eco-ic svg{width:22px;height:22px}
+.eco b{display:block;font-size:1.03rem;margin-bottom:2px}
+.eco span{font-size:.89rem;color:var(--muted);line-height:1.45}
+.eco .arrow{margin-left:auto;color:var(--cyan);font-weight:900;font-size:1.1rem}
+
+footer{margin-top:56px;border-top:1px solid var(--line);padding:32px 0 110px;color:var(--muted);
+  font-size:.94rem;line-height:1.7}
+footer p{margin:0 0 10px;max-width:58em}
+footer strong{color:var(--ink)}
+footer .signoff{font-size:1.05rem;color:#dbe4ff}
+
+/* ---------- bottom nav (mobile) ---------- */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:100vw;z-index:70;display:flex;
+  background:rgba(5,11,36,.9);backdrop-filter:blur(18px);border-top:1px solid var(--line-strong);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bottom-nav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:60px;padding:8px 2px 6px;color:var(--faint);text-decoration:none;
+  font-size:.72rem;font-weight:800;letter-spacing:.02em}
+.bottom-nav a svg{width:22px;height:22px}
+.bottom-nav a.active{color:var(--cyan)}
+.bottom-nav a.active svg{filter:drop-shadow(0 0 8px rgba(56,225,255,.8))}
+
+/* ---------- tablet ---------- */
+@media (min-width:721px){
+  .bottom-nav{display:none}
+  footer{padding-bottom:48px}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eco{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chips-wrap{position:static;margin:0 0 22px;padding:0;background:none;border:0;backdrop-filter:none}
+  .chips{flex-wrap:wrap;overflow:visible}
+  section{scroll-margin-top:24px}
+  .card{scroll-margin-top:24px}
+}
+
+/* ---------- desktop ---------- */
+@media (min-width:1024px){
+  .hero{padding:44px 0 36px}
+  .hero-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:48px}
+  .checker-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:52px}
+  .card:hover{transform:translateY(-5px);border-color:var(--line-strong);
+    box-shadow:0 22px 48px rgba(0,0,0,.45),0 0 34px rgba(43,85,232,.28)}
+  .idea{grid-template-columns:minmax(0,1.5fr) minmax(190px,.8fr) minmax(210px,.9fr) auto;
+    align-items:center;gap:26px;padding:22px 26px}
+  .idea:hover{transform:translateY(-3px);border-color:var(--line-strong)}
+  .idea-head{display:block}
+  .idea-head .badge{margin-top:10px}
+  .idea .mini-gauge{margin-top:0}
+  .eco{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .blip .tag{font-size:.7rem}
+}
+@media (min-width:1380px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* ---------- phones: compact hero so radar blips clear the bottom nav ---------- */
+@media (max-width:720px){
+  .hero{padding-top:20px}
+  .hero .eyebrow{margin-bottom:10px}
+  h1{font-size:2.45rem;margin-bottom:12px}
+  .tagline{margin-bottom:16px}
+  .hero-cta{flex-wrap:nowrap;gap:10px;margin-bottom:16px}
+  .hero-cta .btn{flex:1 1 0;min-width:0;padding:12px 10px;font-size:.92rem;white-space:nowrap}
+  .hero-grid{gap:18px}
+  .radar{width:min(280px,100%)}
+}
+
+/* ---------- small phones ---------- */
+@media (max-width:420px){
+  main{padding:0 16px}
+  .chips-wrap{margin-inline:-16px;padding-inline:16px}
+  .blip .tag{font-size:.6rem;padding:2px 5px}
+  .rank-chip{max-width:52%}
+  .field input[type="number"]{width:100px}
+  .btn{padding:12px 19px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .sweep,.blip.rising i,.badge.rising i,.live-pill i,.radar-head .scan i{animation:none}
+  .card,.idea,.eco a,.btn,.gauge-fill,.gauge-marker{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#radar" aria-label="Niche Radar home">
+    <span class="mark" aria-hidden="true">de<br>ca</span>
+    <span><b>Niche Radar</b><span>Daily signal</span></span>
+  </a>
+  <span class="spacer"></span>
+  <span class="live-pill" id="live-pill"><i></i>LIVE</span>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Page navigation">
+    <a class="brand" href="#radar" aria-label="Niche Radar home">
+      <span class="mark" aria-hidden="true">de<br>ca</span>
+      <span><b>Niche Radar</b><span>Daily signal</span></span>
+    </a>
+    <nav class="side-nav" id="side-nav" aria-label="Sections">
+      <a href="#radar" data-nav="radar"><span class="num">00</span>Radar</a>
+      <a href="#niches" data-nav="niches"><span class="num">01</span>Today&rsquo;s niches</a>
+      <a href="#passline" data-nav="passline"><span class="num">02</span>Pass line</a>
+      <a href="#ideas" data-nav="ideas"><span class="num">03</span>Ideas vs the line</a>
+      <a href="#alerts" data-nav="alerts"><span class="num">04</span>Daily alerts</a>
+    </nav>
+    <div>
+      <p class="side-label">DECA ecosystem</p>
+      <nav class="side-eco" aria-label="DECA ecosystem links">
+        <a href="https://app.decalabs.ai/board" target="_blank" rel="noopener">Board <span>↗</span></a>
+        <a href="https://app.decalabs.ai/rewards" target="_blank" rel="noopener">Rewards <span>↗</span></a>
+        <a href="https://app.decalabs.ai/mcp" target="_blank" rel="noopener">MCP <span>↗</span></a>
+        <a href="https://app.decalabs.ai/docs" target="_blank" rel="noopener">API docs <span>↗</span></a>
+        <a href="https://pathcross.app/@tuna" target="_blank" rel="noopener">Pathcross · @tuna <span>↗</span></a>
+      </nav>
+    </div>
+    <div class="side-card">
+      <b>Built by Tuna</b> (@Tuna_bbh)<br>
+      DECA Level 5 Voice.<br>
+      Pass line, set before the test: <span class="passline-num">20 / 1,000</span>
+    </div>
+  </aside>
+
+  <main>
+
+    <section class="hero" id="radar" aria-labelledby="hero-h">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Niche Radar / Daily signal</p>
+          <h1 id="hero-h">Which niches are <span class="grad">climbing</span> today?</h1>
+          <p class="tagline">A daily signal for indie builders — the app niches on the move, <strong>with the charts to prove it</strong>, read live from DECA&rsquo;s engine.</p>
+          <div class="hero-cta">
+            <a class="btn btn-solid" href="#niches">Today&rsquo;s niches ↓</a>
+            <a class="btn btn-ghost" href="#passline">Check your pass line</a>
+          </div>
+          <p class="dataline" id="dataline"><span class="dot"></span>Loading today&rsquo;s signal from the DECA public API…</p>
+        </div>
+        <div class="radar-panel">
+          <div class="radar-head">
+            <span class="scan" id="scan-label"><i></i>Live scan</span>
+            <span id="radar-day">DECA engine</span>
+          </div>
+          <div class="radar" id="radar-scope" role="group" aria-label="Radar of today's niches. Activate a blip to jump to that niche.">
+            <span class="ring r1"></span><span class="ring r2"></span>
+            <span class="cross-h"></span><span class="cross-v"></span>
+            <span class="diag"></span><span class="diag d2"></span>
+            <div class="sweep" aria-hidden="true"></div>
+            <span class="radar-core" aria-hidden="true"></span>
+          </div>
+          <div class="radar-legend" aria-hidden="true">
+            <span><i class="lg-rising"></i>Rising</span>
+            <span><i class="lg-steady"></i>Steady</span>
+            <span><i class="lg-quiet"></i>Quiet</span>
+          </div>
+          <p class="radar-hint">Tap a blip to jump to that niche.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats" aria-label="What DECA read today">
+      <div class="stat"><b id="stat-apps" data-count="0">—</b><span>Apps read</span></div>
+      <div class="stat"><b id="stat-charts" data-count="0">—</b><span>Charts scanned</span></div>
+      <div class="stat"><b id="stat-pockets" data-count="0">—</b><span>Pockets found</span></div>
+      <div class="stat hot"><b id="stat-rising" data-count="0">—</b><span>Rising in wider scan</span></div>
+    </div>
+
+    <section id="niches" aria-labelledby="niches-h">
+      <p class="eyebrow">01 — Today&rsquo;s niches</p>
+      <h2 id="niches-h">On the radar today</h2>
+      <p class="lede" id="niches-lede">Every niche DECA&rsquo;s engine surfaced today, hottest first — each with the charting apps that prove it and what people are asking for.</p>
+      <div class="chips-wrap">
+        <div class="chips" role="group" aria-label="Filter niches by heat">
+          <button class="chip" data-heat="all" aria-pressed="true">All niches <span class="count" data-count-for="all"></span></button>
+          <button class="chip" data-heat="rising" aria-pressed="false"><i style="color:var(--green)"></i>Rising <span class="count" data-count-for="rising"></span></button>
+          <button class="chip" data-heat="steady" aria-pressed="false"><i style="color:var(--amber)"></i>Steady <span class="count" data-count-for="steady"></span></button>
+          <button class="chip" data-heat="quiet" aria-pressed="false"><i style="color:#93a5d4"></i>Quiet <span class="count" data-count-for="quiet"></span></button>
+        </div>
+      </div>
+      <div id="niche-grid" class="grid" aria-live="polite">
+        <div class="state"><b>Scanning the charts…</b><br>Reading today&rsquo;s signals from DECA.</div>
+      </div>
+    </section>
+
+    <section id="passline" aria-labelledby="passline-h">
+      <div class="checker">
+        <p class="eyebrow">02 — Pass line</p>
+        <h2 id="passline-h">The pass line, set before the test</h2>
+        <p class="lede">DECA&rsquo;s engine sets the pass line before a test starts, so a weak result can never be reframed as a win. Mine: <strong>20 signups per 1,000 impressions</strong>. Below that, I would not build it. Drag the sliders and try your own numbers:</p>
+        <div class="checker-grid">
+          <div class="fields">
+            <div class="field">
+              <label for="impressions">Impressions <output id="impressions-out" for="impressions">1,000</output></label>
+              <div class="field-row">
+                <input id="impressions-range" type="range" min="100" max="5000" step="50" value="1000" aria-label="Impressions slider">
+                <input id="impressions" type="number" inputmode="numeric" min="1" value="1000" aria-label="Impressions">
+              </div>
+            </div>
+            <div class="field">
+              <label for="signups">Signups <output id="signups-out" for="signups">23</output></label>
+              <div class="field-row">
+                <input id="signups-range" type="range" min="0" max="150" step="1" value="23" aria-label="Signups slider">
+                <input id="signups" type="number" inputmode="numeric" min="0" value="23" aria-label="Signups">
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="verdict pass" id="verdict" aria-live="polite">PASS</p>
+            <p class="rate-line" id="rate-line"></p>
+            <div class="gauge" aria-hidden="true">
+              <div class="gauge-fill" id="gauge-fill"></div>
+              <div class="gauge-marker" id="gauge-marker"><span>pass line · 20</span></div>
+            </div>
+            <div class="gauge-scale"><span>0</span><span id="gauge-max">40 per 1,000</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ideas" aria-labelledby="ideas-h">
+      <p class="eyebrow">03 — Ideas vs the line</p>
+      <h2 id="ideas-h">Ideas from today&rsquo;s signals</h2>
+      <p class="lede">App ideas DECA drafted from today&rsquo;s niches, each with its expected signup rate held against the same pass line of <strong>20 per 1,000</strong> — before anyone builds anything.</p>
+      <div id="idea-rows" class="idea-rows" aria-live="polite">
+        <div class="state"><b>Drafting ideas…</b><br>Reading today&rsquo;s ideas from DECA.</div>
+      </div>
+    </section>
+
+    <section id="alerts" aria-labelledby="alerts-h">
+      <div class="alerts">
+        <p class="eyebrow">04 — Daily alerts</p>
+        <h2 id="alerts-h">Get the daily signal</h2>
+        <p class="lede" style="margin-bottom:22px">One email a day: which app niches are climbing, with the charts to prove it. Signups are counted against impressions — pass line: 20 per 1,000.</p>
+        <a class="btn btn-solid signup-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfShPfx0-4DTmkXbOvRygtguNZnq-A4sxpl9NMIeJlmGoMiEw/viewform" target="_blank" rel="noopener">Sign up for daily alerts</a>
+        <p class="smallprint">Want the signal with people, not just charts? Join the <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle on Pathcross</a> — builders and testers from the DECA community, meeting daily.</p>
+      </div>
+    </section>
+
+    <section id="ecosystem" aria-labelledby="eco-h">
+      <p class="eyebrow">05 — Ecosystem</p>
+      <h2 id="eco-h">Inside the DECA ecosystem</h2>
+      <p class="lede">Niche Radar reads DECA&rsquo;s free public agent API — no key needed. Everything below is live and open:</p>
+      <div class="eco">
+        <a href="https://app.decalabs.ai/board" target="_blank" rel="noopener">
+          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15v-3M12 15V8M16 15v-5"/></svg></span>
+          <span><b>DECA Board</b><span>Today&rsquo;s ideas and the signals behind them, in full.</span></span>
+          <span class="arrow" aria-hidden="true">↗</span></a>
+        <a href="https://app.decalabs.ai/rewards" target="_blank" rel="noopener">
+          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6"/></svg></span>
+          <span><b>DECA Rewards</b><span>Quests, points and badges — including “Idea shipped”.</span></span>
+          <span class="arrow" aria-hidden="true">↗</span></a>
+        <a href="https://app.decalabs.ai/mcp" target="_blank" rel="noopener">
+          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.3 10.8 16.7 7.2M7.3 13.2l9.4 3.6"/></svg></span>
+          <span><b>DECA MCP</b><span>Plug DECA&rsquo;s engine into your own agent.</span></span>
+          <span class="arrow" aria-hidden="true">↗</span></a>
+        <a href="https://app.decalabs.ai/docs" target="_blank" rel="noopener">
+          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+          <span><b>API docs</b><span>The public agent API this page reads, documented.</span></span>
+          <span class="arrow" aria-hidden="true">↗</span></a>
+        <a href="https://pathcross.app/@tuna" target="_blank" rel="noopener">
+          <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+          <span><b>Pathcross · @tuna</b><span>Meet the builder behind Niche Radar.</span></span>
+          <span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong> Data: DECA public agent API (signals + ideas), refreshed daily. Pass line set before the test: 20 signups per 1,000 impressions.</p>
+      <p class="signoff">20 signups per 1,000 impressions. That is my pass line, set before any test. Below the line, I would not build it — the number decides, not my feelings after the test.</p>
+    </footer>
+
+  </main>
+</div>
+
+<nav class="bottom-nav" id="bottom-nav" aria-label="Sections">
+  <a href="#radar" data-nav="radar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+    Radar</a>
+  <a href="#niches" data-nav="niches">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-8M22 19H2"/></svg>
+    Niches</a>
+  <a href="#passline" data-nav="passline">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V6M4 6h13l-3 4 3 4H4"/></svg>
+    Pass line</a>
+  <a href="#ideas" data-nav="ideas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+    Ideas</a>
+  <a href="#alerts" data-nav="alerts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10 20a2.2 2.2 0 0 0 4 0"/></svg>
+    Alerts</a>
+</nav>
+
+<script>
+"use strict";
+var PASS_LINE = 20;
+var SNAPSHOT = {"signals": {"day": "2026-12-15", "read": {"apps": 28075, "charts": 1316, "pockets": 60, "rising": 4}, "count": 10, "signals": [{"id": 9898, "name": "Sorting and Clearing Puzzles", "summary": "Casual puzzle players download or pay for games where they sort clutter, group matching items, or take things apart piece by piece.", "heat": "steady", "apps": [{"name": "Tidy Room!", "url": "https://apps.apple.com/us/app/tidy-room/id6831317859?uo=2", "fact": "27 days old \u00b7 #1 free in Casual games (BR)"}, {"name": "Tidy House: Clean Room Sort", "url": "https://apps.apple.com/us/app/tidy-house-clean-room-sort/id6829605223?uo=2", "fact": "27 days old \u00b7 #1 free in Casual games (GB)"}, {"name": "Happy Tidy Room", "url": "https://apps.apple.com/us/app/happy-tidy-room/id6833767677?uo=2", "fact": "23 days old \u00b7 #13 free in Casual games (GB)"}], "people_want": ["A cozy mobile sorting game with calmer visuals and straightforward grouping instead of having to move pieces around to make them fit."], "ideas": 3}, {"id": 9899, "name": "Paid mobile games", "summary": "Players pay upfront for mobile games across several genres, from action and strategy to chess and mystery puzzles.", "heat": "steady", "apps": [{"name": "Vampire Crawlers", "url": "https://apps.apple.com/us/app/vampire-crawlers/id6749456796?uo=2", "fact": "64 days old \u00b7 #2 paid in Card games (BR)"}, {"name": "Slots & Daggers", "url": "https://apps.apple.com/us/app/slots-daggers/id6762803589?uo=2", "fact": "120 days old \u00b7 #3 paid in Role Playing games (DE)"}, {"name": "Chess Lore: Pixel RPG Story", "url": "https://apps.apple.com/us/app/chess-lore-pixel-rpg-story/id6807350819?uo=2", "fact": "81 days old \u00b7 #5 paid in Board games (ID)"}], "people_want": ["One Android player asks for complete games without microtransactions or energy systems to play while rebuilding their computer."], "ideas": 3}, {"id": 9900, "name": "Daily rare-answer trivia games", "summary": "Trivia fans play seven daily prompts where uncommon correct answers send them deeper into a virtual ocean.", "heat": "steady", "apps": [{"name": "Farout - Daily Trivia Dive", "url": "https://apps.apple.com/us/app/farout-daily-trivia-dive/id6813899322?uo=2", "fact": "76 days old \u00b7 #9 grossing in Trivia games (GB)"}, {"name": "Krillio: Rare Trivia", "url": "https://apps.apple.com/us/app/krillio-rare-trivia/id6840410630?uo=2", "fact": "15 days old \u00b7 #1 free in Trivia games (GB)"}, {"name": "Brillion - Daily Trivia Dive", "url": "https://apps.apple.com/us/app/brillion-daily-trivia-dive/id6838256868?uo=2", "fact": "15 days old \u00b7 #26 grossing in Trivia games (US)"}], "people_want": ["More than one answer per prompt eligible for the One in a Krillion tier."], "ideas": 3}, {"id": 9901, "name": "Fantasy progression RPGs", "summary": "These games are for fantasy RPG players who enjoy growing stronger through battles, collecting rewards, and often making progress while away.", "heat": "steady", "apps": [{"name": "Clover Tales: Idle Adventure", "url": "https://apps.apple.com/us/app/clover-tales-idle-adventure/id6805021521?uo=2", "fact": "13 days old \u00b7 #15 grossing in Adventure games (BR)"}, {"name": "Cheeky Lord:Idle RPG", "url": "https://apps.apple.com/id/app/cheeky-lord-idle-rpg/id6755874456?uo=2", "fact": "14 days old \u00b7 #15 grossing in Role Playing games (ID)"}, {"name": "Ashes of the Leaf", "url": "https://apps.apple.com/br/app/ashes-of-the-leaf/id6811903119?uo=2", "fact": "23 days old \u00b7 #26 grossing in Adventure games (VN)"}], "people_want": [], "ideas": 3}, {"id": 9902, "name": "Mobile coding tools", "summary": "Developers use these apps to edit code or work with coding agents from an iPhone or iPad.", "heat": "steady", "apps": [{"name": "HAPI: vibe coding anywhere", "url": "https://apps.apple.com/us/app/hapi-vibe-coding-anywhere/id6805699104?uo=2", "fact": "90 days old \u00b7 #1 paid in Developer Tools (TR)"}, {"name": "OpenCode", "url": "https://apps.apple.com/us/app/opencode/id6788226734?uo=2", "fact": "17 days old \u00b7 #7 free in Developer Tools (DE)"}, {"name": "Freebuff: AI Code & Chat", "url": "https://apps.apple.com/us/app/freebuff-ai-code-chat/id6808416358?uo=2", "fact": "39 days old \u00b7 #18 free in Developer Tools (GB)"}], "people_want": ["An IDE-style file tree, file-by-file diffs, and selective staging in Claude Code\u2019s mobile review interface."], "ideas": 3}, {"id": 9903, "name": "Turkish role simulation games", "summary": "Players in Turkey are downloading or paying for games that let them run local shops, govern an Istanbul district, or navigate prison life.", "heat": "quiet", "apps": [{"name": "Bi \u00c7ay?: \u00c7ay Oca\u011f\u0131 Sim\u00fclat\u00f6r\u00fc", "url": "https://apps.apple.com/de/app/bi-%C3%A7ay-%C3%A7ay-oca%C4%9F%C4%B1-sim%C3%BClat%C3%B6r%C3%BC/id6840003543?uo=2", "fact": "16 days old \u00b7 #20 grossing in Simulation games (TR)"}, {"name": "Bi D\u00fcr\u00fcm?: D\u00f6nerci Sim\u00fclat\u00f6r\u00fc", "url": "https://apps.apple.com/tr/app/bi-d%C3%BCr%C3%BCm-d%C3%B6nerci-sim%C3%BClat%C3%B6r%C3%BC/id6842427947?uo=2", "fact": "9 days old \u00b7 #8 free in Simulation games (TR)"}, {"name": "Eczac\u0131: Eczane Sim\u00fclat\u00f6r\u00fc", "url": "https://apps.apple.com/de/app/eczac%C4%B1-eczane-sim%C3%BClat%C3%B6r%C3%BC/id6816291964?uo=2", "fact": "78 days old \u00b7 #7 paid in Casual games (TR)"}], "people_want": [], "ideas": 0}, {"id": 9904, "name": "World Maps With Live Cameras", "summary": "Travelers and curious viewers download or pay for maps that let them explore places remotely and watch live webcam feeds.", "heat": "steady", "apps": [{"name": "OrbiScope", "url": "https://apps.apple.com/us/app/orbiscope/id6810490991?uo=2", "fact": "89 days old \u00b7 #5 free in Travel (US)"}, {"name": "CamRoam: Live Map & GPS", "url": "https://apps.apple.com/us/app/camroam-live-map-gps/id6801191530?uo=2", "fact": "117 days old \u00b7 #7 free in Travel (US)"}, {"name": "Mapora: GPS Maps & Live Cams", "url": "https://apps.apple.com/us/app/mapora-gps-maps-live-cams/id6823510530?uo=2", "fact": "45 days old \u00b7 #24 free in Travel (VN)"}], "people_want": ["A working code for free lifetime Pro access."], "ideas": 3}, {"id": 9905, "name": "Indonesian small business simulators", "summary": "Players in Indonesia are downloading or paying for games where they run familiar local businesses like food stalls, boarding houses, and repair shops.", "heat": "quiet", "apps": [{"name": "Warung Life Simulator", "url": "https://apps.apple.com/id/app/warung-life-simulator/id6832916163?uo=2", "fact": "34 days old \u00b7 #4 grossing in Simulation games (ID)"}, {"name": "Papikos Simulator", "url": "https://apps.apple.com/id/app/papikos-simulator/id6841133200?uo=2", "fact": "14 days old \u00b7 #2 free in Simulation games (ID)"}, {"name": "Warteg Simulator", "url": "https://apps.apple.com/id/app/warteg-simulator/id6837507790?uo=2", "fact": "21 days old \u00b7 #24 grossing in Simulation games (ID)"}], "people_want": [], "ideas": 0}, {"id": 9906, "name": "Mobile book reading apps", "summary": "Phone readers are downloading apps to read books and stories, paying for reading tools or access to chapters.", "heat": "steady", "apps": [{"name": "Berry eReader", "url": "https://apps.apple.com/us/app/berry-ereader/id6829520007?uo=2", "fact": "26 days old \u00b7 #4 paid in Books (TR)"}, {"name": "R\u00e9cit: Reading, Unfolded", "url": "https://apps.apple.com/us/app/r%C3%A9cit-reading-unfolded/id6846330083?uo=2", "fact": "3 days old \u00b7 #5 paid in Books (US)"}, {"name": "E-book Folio", "url": "https://apps.apple.com/de/app/e-book-folio/id6826873925?uo=2", "fact": "49 days old \u00b7 #6 paid in Books (ID)"}], "people_want": ["A single Android app that supports both EPUB and PDF."], "ideas": 3}, {"id": 9907, "name": "Mac remote desktop apps", "summary": "Mac owners download these apps to view and control their own Macs from an iPhone or iPad.", "heat": "steady", "apps": [{"name": "Pocket Mac Lab", "url": "https://apps.apple.com/us/app/pocket-mac-lab/id6826478625?uo=2", "fact": "44 days old \u00b7 #2 paid in Productivity (ID)"}, {"name": "DualMac: VNC Remote Desktop", "url": "https://apps.apple.com/us/app/dualmac-vnc-remote-desktop/id6807388587?uo=2", "fact": "85 days old \u00b7 #8 grossing in Developer Tools (US)"}], "people_want": ["A recommendation for an app to access a Mac while away from home to upload YouTube videos and use Claude on the Mac."], "ideas": 3}]}, "ideas": {"day": "2026-12-15", "count": 10, "ideas": [{"id": "92d92083-b66d-4861-b234-00f1310ac0e1", "name": "Tubling", "one_line": "An app for solo cooks that counts portions left after dinner and assigns them to lunches before the next shop.", "verdict": "maybe", "from_signal": "Weekly meal planning apps", "build_days": 10, "expected": {"signup_rate": 0.043, "signup_rate_low": 0.026, "signup_rate_high": 0.064, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/92d92083-b66d-4861-b234-00f1310ac0e1?utm_source=agent&utm_medium=mcp"}, {"id": "8ef37bda-3ecc-4142-bdcf-687e6ffa019f", "name": "Fennlet", "one_line": "A daily quiz game where British birdwatchers name a bird that fits one clue and see who else thought of it.", "verdict": "maybe", "from_signal": "Daily rare-answer trivia games", "build_days": 22, "expected": {"signup_rate": 0.04, "signup_rate_low": 0.024, "signup_rate_high": 0.06, "cost_per_click_usd": 0.77, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/8ef37bda-3ecc-4142-bdcf-687e6ffa019f?utm_source=agent&utm_medium=mcp"}, {"id": "d2d25364-32e2-4a18-8ad8-0ee38b81fb61", "name": "Tivvi", "one_line": "A watch app for adults with attention difficulties that saves a spoken decision for them to replay that evening.", "verdict": "maybe", "from_signal": "All-day Apple Watch recorders", "build_days": 10, "expected": {"signup_rate": 0.039, "signup_rate_low": 0.024, "signup_rate_high": 0.059, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/d2d25364-32e2-4a18-8ad8-0ee38b81fb61?utm_source=agent&utm_medium=mcp"}, {"id": "3100e178-0a50-45a1-8ce9-1122ba3743fc", "name": "Pinwick", "one_line": "An app that lets parents fill gaps in this week\u2019s dinner plan with family favourites and print it for the fridge.", "verdict": "maybe", "from_signal": "Weekly meal planning apps", "build_days": 12, "expected": {"signup_rate": 0.04, "signup_rate_low": 0.024, "signup_rate_high": 0.06, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/3100e178-0a50-45a1-8ce9-1122ba3743fc?utm_source=agent&utm_medium=mcp"}, {"id": "44587b15-2cf1-4842-8e76-aab2ec6c992b", "name": "Nibrook", "one_line": "A chess puzzle game for children who know the pieces but need practice spotting two threats in one move.", "verdict": "maybe", "from_signal": "Paid mobile games", "build_days": 14, "expected": {"signup_rate": 0.035, "signup_rate_low": 0.021, "signup_rate_high": 0.053, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/44587b15-2cf1-4842-8e76-aab2ec6c992b?utm_source=agent&utm_medium=mcp"}, {"id": "74dec7da-e4d5-4b48-8b8e-4c6ace249fae", "name": "Pipfold", "one_line": "A tablet game for toddlers who sort familiar things into baskets by listening to their names.", "verdict": "maybe", "from_signal": "Sorting and Clearing Puzzles", "build_days": 17, "expected": {"signup_rate": 0.038, "signup_rate_low": 0.023, "signup_rate_high": 0.057, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/74dec7da-e4d5-4b48-8b8e-4c6ace249fae?utm_source=agent&utm_medium=mcp"}, {"id": "f8472324-ffaa-4a0c-a57d-39999e9580bb", "name": "Duskfold", "one_line": "An app for occasional players that saves a picture and a next step to remind them where to resume.", "verdict": "maybe", "from_signal": "Unofficial GTA 6 companion apps", "build_days": 9, "expected": {"signup_rate": 0.039, "signup_rate_low": 0.024, "signup_rate_high": 0.059, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/f8472324-ffaa-4a0c-a57d-39999e9580bb?utm_source=agent&utm_medium=mcp"}, {"id": "6d8bf56b-4e59-4d69-a3d3-4f390775dfde", "name": "Pinpip", "one_line": "A bowling game for long-distance couples who take turns playing the same trick shot on separate phones.", "verdict": "maybe", "from_signal": "Bubu and Dudu family games", "build_days": 18, "expected": {"signup_rate": 0.05, "signup_rate_low": 0.03, "signup_rate_high": 0.075, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/6d8bf56b-4e59-4d69-a3d3-4f390775dfde?utm_source=agent&utm_medium=mcp"}, {"id": "6241162d-4fba-4c70-9ad7-7a1e0d3de887", "name": "Pellumi", "one_line": "An iPhone app that lets musicians at the microphone move their Mac's pointer and click small recording controls.", "verdict": "maybe", "from_signal": "Mac remote desktop apps", "build_days": 20, "expected": {"signup_rate": 0.043, "signup_rate_low": 0.026, "signup_rate_high": 0.064, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/6241162d-4fba-4c70-9ad7-7a1e0d3de887?utm_source=agent&utm_medium=mcp"}, {"id": "1ff6fb53-21a3-48a4-b759-76b89a5fdde3", "name": "Brinwick", "one_line": "A card game for commuters who use one thumb to chain moves and steer a ferry through rough water.", "verdict": "maybe", "from_signal": "Paid mobile games", "build_days": 22, "expected": {"signup_rate": 0.033, "signup_rate_low": 0.02, "signup_rate_high": 0.049, "cost_per_click_usd": 0.68, "basis": "an estimate from our default rates and the judge's reading; no test of this idea has run"}, "url": "https://app.decalabs.ai/board/1ff6fb53-21a3-48a4-b759-76b89a5fdde3?utm_source=agent&utm_medium=mcp"}]}};
+var SIGNALS_URL = "https://app.decalabs.ai/api/agent/signals";
+var IDEAS_URL = "https://app.decalabs.ai/api/agent/ideas";
+var BOARD_URL = "https://app.decalabs.ai/board";
+var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmt(n){ return Number(n || 0).toLocaleString("en-US"); }
+function prettyDay(day){
+  var d = new Date(day + "T00:00:00Z");
+  if (isNaN(d)) return day;
+  return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+}
+
+/* ---------- count-up stats ---------- */
+function countUp(el, target){
+  target = Number(target || 0);
+  if (REDUCED || !target){ el.textContent = fmt(target); return; }
+  var start = null, dur = 1100;
+  function step(ts){
+    if (!start) start = ts;
+    var p = Math.min(1, (ts - start) / dur);
+    var eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(target * eased));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- niches ---------- */
+var HEAT_ORDER = {rising:0, steady:1, quiet:2};
+var allSignals = [];
+var activeHeat = "all";
+
+function heatOf(s){ return String(s.heat || "steady").toLowerCase(); }
+function heatBadge(heat){
+  var label = heat === "rising" ? "Rising" : heat === "quiet" ? "Quiet" : "Steady";
+  return '<span class="badge ' + esc(heat) + '"><i></i>' + label + "</span>";
+}
+
+function proofRow(a){
+  var fact = String(a.fact || "");
+  var parts = fact.split("·").map(function(x){ return x.trim(); }).filter(Boolean);
+  var rank = parts.length > 1 ? parts.slice(1).join(" · ") : "charting";
+  var age = parts.length > 1 ? parts[0] : fact;
+  return "<li>" +
+    '<span class="rank-chip" title="' + esc(rank) + '">' + esc(rank) + "</span>" +
+    '<span class="app"><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.name) + " ↗</a>" +
+    (age ? '<span class="fact">' + esc(age) + "</span>" : "") + "</span></li>";
+}
+
+function nicheCard(s){
+  var apps = (s.apps || []).slice(0,3).map(proofRow).join("");
+  var want = (s.people_want && s.people_want[0])
+    ? '<div class="want"><span>People want</span><q>' + esc(s.people_want[0]) + "</q></div>" : "";
+  var ideas = Number(s.ideas || 0);
+  return '<article class="card" id="niche-' + esc(s.id) + '">' +
+    '<div class="card-top"><h3>' + esc(s.name) + "</h3>" + heatBadge(heatOf(s)) + "</div>" +
+    "<p>" + esc(s.summary) + "</p>" +
+    (apps ? '<ul class="proof">' + apps + "</ul>" : "") +
+    want +
+    '<div class="card-foot"><span class="ideas-pill">' +
+      (ideas ? ideas + (ideas === 1 ? " idea" : " ideas") + " drafted" : "No ideas yet") +
+    '</span><a href="' + BOARD_URL + '" target="_blank" rel="noopener">See on DECA Board ↗</a></div>' +
+  "</article>";
+}
+
+function renderNiches(){
+  var grid = document.getElementById("niche-grid");
+  var list = allSignals.filter(function(s){
+    return activeHeat === "all" || heatOf(s) === activeHeat;
+  });
+  if (!list.length){
+    grid.innerHTML = '<div class="state"><b>No ' + esc(activeHeat) + ' niches today.</b><br>' +
+      "The radar found none in this band — check another heat, or come back tomorrow.</div>";
+    return;
+  }
+  grid.innerHTML = list.map(nicheCard).join("");
+}
+
+function setFilter(heat){
+  activeHeat = heat;
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.setAttribute("aria-pressed", c.getAttribute("data-heat") === heat ? "true" : "false");
+  });
+  renderNiches();
+}
+document.querySelectorAll(".chip").forEach(function(chip){
+  chip.addEventListener("click", function(){ setFilter(chip.getAttribute("data-heat")); });
+});
+
+/* ---------- radar blips ---------- */
+var BLIP_POS = [
+  [68,17],[29,21],[83,42],[17,45],[63,50],
+  [36,61],[79,75],[23,79],[50,86],[48,34],
+  [86,64],[14,66]
+];
+function shortName(name){
+  var words = String(name || "").split(/\s+/).filter(function(w){
+    return ["and","with","the","for"].indexOf(w.toLowerCase()) === -1;
+  });
+  var out = "";
+  for (var i = 0; i < words.length; i++){
+    var next = out ? out + " " + words[i] : words[i];
+    if (next.length > 16 && out) break;
+    out = next;
+    if (out.length >= 11) break;
+  }
+  return out.length > 17 ? out.slice(0,16) + "\u2026" : out;
+}
+function renderBlips(){
+  var scope = document.getElementById("radar-scope");
+  scope.querySelectorAll(".blip").forEach(function(b){ b.remove(); });
+  allSignals.slice(0,12).forEach(function(s, i){
+    var pos = BLIP_POS[i % BLIP_POS.length];
+    var heat = heatOf(s);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "blip " + heat + (pos[0] > 54 ? " flip" : "");
+    btn.style.left = pos[0] + "%";
+    btn.style.top = pos[1] + "%";
+    btn.setAttribute("aria-label", s.name + " (" + heat + ") — jump to this niche");
+    btn.innerHTML = "<i></i><span class=\"tag\">" + esc(shortName(s.name)) + "</span>";
+    btn.addEventListener("click", function(){
+      if (activeHeat !== "all" && activeHeat !== heat) setFilter("all");
+      var card = document.getElementById("niche-" + s.id);
+      if (!card) return;
+      card.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"center"});
+      card.classList.add("flash");
+      setTimeout(function(){ card.classList.remove("flash"); }, 1800);
+    });
+    scope.appendChild(btn);
+  });
+}
+
+/* ---------- ideas ---------- */
+function ideaRow(i){
+  var rate = (i.expected && i.expected.signup_rate) ? i.expected.signup_rate * 1000 : 0;
+  var pass = rate >= PASS_LINE;
+  var scaleMax = Math.max(60, rate * 1.25);
+  var fillPct = Math.min(100, rate / scaleMax * 100);
+  var markerPct = PASS_LINE / scaleMax * 100;
+  return '<article class="idea">' +
+    '<div class="idea-head"><div><h3>' + esc(i.name) + "</h3><p>" + esc(i.one_line) + "</p></div>" +
+      '<span class="badge ' + (pass ? "pass" : "fail") + '"><i></i>' + (pass ? "PASS" : "FAIL") + "</span></div>" +
+    '<div class="idea-meta">' +
+      "<span>Verdict · " + esc(i.verdict || "—") + "</span>" +
+      "<span>Build · " + esc(i.build_days) + " days</span>" +
+      "<span>From · " + esc(i.from_signal) + "</span>" +
+    "</div>" +
+    "<div>" +
+      '<div class="mini-gauge" aria-hidden="true">' +
+        '<div class="mini-fill' + (pass ? "" : " fail") + '" style="width:' + fillPct.toFixed(1) + '%"></div>' +
+        '<div class="mini-marker" style="left:' + markerPct.toFixed(1) + '%"></div>' +
+      "</div>" +
+      '<div class="mini-labels"><span>expected <b>' + rate.toFixed(0) + ' / 1,000</b></span><span>pass line 20</span></div>' +
+    "</div>" +
+    '<a class="idea-link" href="' + esc(i.url || BOARD_URL) + '" target="_blank" rel="noopener">Open on Board ↗</a>' +
+  "</article>";
+}
+
+function renderIdeas(ideas){
+  var wrap = document.getElementById("idea-rows");
+  if (!ideas || !ideas.length){
+    wrap.innerHTML = '<div class="state"><b>No ideas drafted today yet.</b><br>DECA drafts them from the day&rsquo;s signals — check the Board.</div>';
+    return;
+  }
+  wrap.innerHTML = ideas.map(ideaRow).join("");
+}
+
+/* ---------- data ---------- */
+function applyData(signals, ideas, isLive){
+  var read = signals.read || {};
+  countUp(document.getElementById("stat-apps"), read.apps);
+  countUp(document.getElementById("stat-charts"), read.charts);
+  countUp(document.getElementById("stat-pockets"), read.pockets);
+  countUp(document.getElementById("stat-rising"), read.rising);
+  document.getElementById("dataline").innerHTML =
+    '<span class="dot' + (isLive ? "" : " snapshot") + '"></span>' +
+    (isLive
+      ? "Live from the DECA public agent API · data day <strong>" + esc(prettyDay(signals.day)) + "</strong>"
+      : "Showing the snapshot from <strong>" + esc(prettyDay(signals.day)) + "</strong> — the live API could not be reached just now.");
+  document.getElementById("radar-day").textContent = "Data · " + prettyDay(signals.day);
+  var pill = document.getElementById("live-pill");
+  if (pill && !isLive) pill.innerHTML = "<i style=\"background:var(--amber)\"></i>SNAPSHOT";
+  var scan = document.getElementById("scan-label");
+  if (scan) scan.innerHTML = isLive ? "<i></i>Live scan"
+    : "<i style=\"background:var(--amber);box-shadow:0 0 10px var(--amber)\"></i><span style=\"color:var(--amber)\">Snapshot scan</span>";
+
+  allSignals = (signals.signals || []).slice().sort(function(a,b){
+    return (HEAT_ORDER[heatOf(a)] != null ? HEAT_ORDER[heatOf(a)] : 1) -
+           (HEAT_ORDER[heatOf(b)] != null ? HEAT_ORDER[heatOf(b)] : 1);
+  });
+  ["all","rising","steady","quiet"].forEach(function(h){
+    var el = document.querySelector('[data-count-for="' + h + '"]');
+    if (!el) return;
+    var n = h === "all" ? allSignals.length
+      : allSignals.filter(function(s){ return heatOf(s) === h; }).length;
+    el.textContent = "(" + n + ")";
+  });
+  var risingHere = allSignals.filter(function(s){ return heatOf(s) === "rising"; }).length;
+  if (!risingHere && Number(read.rising) > 0){
+    document.getElementById("niches-lede").textContent =
+      "Every niche DECA’s engine surfaced today, hottest first — each with the charting apps that prove it and what people are asking for. " +
+      "Note: the " + fmt(read.rising) + " rising pockets are in DECA’s wider scan; none of today’s " +
+      allSignals.length + " surfaced niches is marked rising yet.";
+  }
+  renderNiches();
+  renderBlips();
+  renderIdeas(ideas.ideas || []);
+}
+
+function fetchJson(url){
+  return fetch(url, {headers:{Accept:"application/json"}}).then(function(r){
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  });
+}
+Promise.all([fetchJson(SIGNALS_URL), fetchJson(IDEAS_URL)])
+  .then(function(res){ applyData(res[0], res[1], true); })
+  .catch(function(){ applyData(SNAPSHOT.signals, SNAPSHOT.ideas, false); });
+
+/* ---------- pass line checker (sliders + inputs synced) ---------- */
+var impEl = document.getElementById("impressions");
+var sigEl = document.getElementById("signups");
+var impRange = document.getElementById("impressions-range");
+var sigRange = document.getElementById("signups-range");
+
+function syncFrom(source){
+  if (source === "impRange") impEl.value = impRange.value;
+  if (source === "sigRange") sigEl.value = sigRange.value;
+  if (source === "impNum") impRange.value = Math.min(Number(impRange.max), Math.max(Number(impRange.min), Number(impEl.value) || 0));
+  if (source === "sigNum") sigRange.value = Math.min(Number(sigRange.max), Math.max(0, Number(sigEl.value) || 0));
+  updateChecker();
+}
+function updateChecker(){
+  var imp = Math.max(0, Number(impEl.value) || 0);
+  var sig = Math.max(0, Number(sigEl.value) || 0);
+  document.getElementById("impressions-out").textContent = fmt(imp);
+  document.getElementById("signups-out").textContent = fmt(sig);
+  var rate = imp > 0 ? sig / imp * 1000 : 0;
+  var pass = imp > 0 && rate >= PASS_LINE;
+  var scaleMax = Math.max(40, Math.ceil(rate * 1.25 / 10) * 10);
+  var verdict = document.getElementById("verdict");
+  verdict.textContent = imp > 0 ? (pass ? "PASS" : "FAIL") : "—";
+  verdict.className = "verdict " + (pass ? "pass" : "fail");
+  document.getElementById("rate-line").innerHTML = imp > 0
+    ? "<strong>" + rate.toFixed(1) + " signups per 1,000 impressions</strong> — " +
+      (pass ? "above the line of 20. Worth building." : "below the line of 20. I would not build it.")
+    : "Enter impressions to see the verdict.";
+  var fill = document.getElementById("gauge-fill");
+  fill.style.width = Math.min(100, rate / scaleMax * 100) + "%";
+  fill.className = "gauge-fill" + (pass ? "" : " fail");
+  document.getElementById("gauge-marker").style.left = (PASS_LINE / scaleMax * 100) + "%";
+  document.getElementById("gauge-max").textContent = scaleMax + " per 1,000";
+}
+impRange.addEventListener("input", function(){ syncFrom("impRange"); });
+sigRange.addEventListener("input", function(){ syncFrom("sigRange"); });
+impEl.addEventListener("input", function(){ syncFrom("impNum"); });
+sigEl.addEventListener("input", function(){ syncFrom("sigNum"); });
+updateChecker();
+
+/* ---------- active nav (sidebar + bottom bar) ---------- */
+var navIds = ["radar","niches","passline","ideas","alerts"];
+function setActive(id){
+  document.querySelectorAll("[data-nav]").forEach(function(a){
+    var on = a.getAttribute("data-nav") === id;
+    a.classList.toggle("active", on);
+    if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  });
+}
+if ("IntersectionObserver" in window){
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) setActive(en.target.id);
+    });
+  }, {rootMargin:"-38% 0px -52% 0px"});
+  navIds.forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) observer.observe(el);
+  });
+}
+setActive("radar");
+
+/* ---------- hero glow follows pointer (desktop, fine pointer only) ---------- */
+if (!REDUCED && window.matchMedia("(pointer:fine)").matches){
+  var hero = document.querySelector(".hero");
+  hero.addEventListener("pointermove", function(e){
+    var r = hero.getBoundingClientRect();
+    hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+    hero.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+  });
+}
+</script>
+</body>
+</html>
