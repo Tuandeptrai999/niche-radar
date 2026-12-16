@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Niche Radar — a daily signal for indie builders</title>
+<title>Niche Radar — which niches are climbing today?</title>
 <meta name="description" content="Which app niches are climbing today, with the charts to prove it. Live from the DECA public agent API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,11 +179,16 @@ h1 .grad{font-family:var(--font-serif);font-style:italic;font-weight:500;font-si
 .blip.steady i{background:var(--amber);box-shadow:0 0 0 5px rgba(245,184,76,.16),0 0 14px rgba(245,184,76,.85)}
 .blip.quiet i{background:#93a5d4;box-shadow:0 0 0 4px rgba(147,165,212,.14),0 0 10px rgba(147,165,212,.7)}
 @keyframes blip-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
-.blip .tag{position:absolute;left:24px;top:50%;transform:translateY(-50%);white-space:nowrap;
+.blip .tag{position:absolute;left:24px;top:50%;z-index:2;white-space:nowrap;
+  transform:translate(var(--tx,0px),calc(-50% + var(--ty,0px)));
   font-family:var(--font-mono);font-size:.63rem;font-weight:600;letter-spacing:.015em;color:#e2ebff;
-  background:rgba(4,10,34,.85);border:1px solid rgba(120,180,255,.35);border-radius:7px;padding:3px 7px;
-  pointer-events:none}
+  background:rgba(4,10,34,.92);border:1px solid rgba(120,180,255,.35);border-radius:7px;padding:3px 7px;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
 .blip.flip .tag{left:auto;right:24px}
+.blip:hover,.blip:focus-visible{z-index:6}
+.blip .leader{position:absolute;left:50%;top:50%;height:1px;width:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(56,225,255,.65),rgba(56,225,255,.25));
+  transform-origin:0 50%}
 .radar-legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;padding:12px 2px 4px;
   font-family:var(--font-mono);font-size:.67rem;font-weight:600;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
 .radar-legend span{display:inline-flex;align-items:center;gap:7px}
@@ -431,7 +436,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
 @media (max-width:420px){
   main{padding:0 16px}
   .chips-wrap{margin-inline:-16px;padding-inline:16px}
-  .blip .tag{font-size:.58rem;padding:2px 5px}
+  .blip .tag{font-size:.56rem;letter-spacing:0;padding:2px 5px}
   .rank-chip{max-width:52%}
   .field input[type="number"]{width:100px}
   .btn{padding:12px 19px}
@@ -448,7 +453,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
 <header class="topbar">
   <a class="brand" href="#radar" aria-label="Niche Radar home">
     <span class="mark" aria-hidden="true">de<br>ca</span>
-    <span><b>Niche Radar</b><span>Daily signal</span></span>
+    <span><b>Niche Radar</b><span>Powered by DECA</span></span>
   </a>
   <span class="spacer"></span>
   <span class="live-pill" id="live-pill"><i></i>LIVE</span>
@@ -459,7 +464,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
   <aside class="sidebar" aria-label="Page navigation">
     <a class="brand" href="#radar" aria-label="Niche Radar home">
       <span class="mark" aria-hidden="true">de<br>ca</span>
-      <span><b>Niche Radar</b><span>Daily signal</span></span>
+      <span><b>Niche Radar</b><span>Powered by DECA</span></span>
     </a>
     <nav class="side-nav" id="side-nav" aria-label="Sections">
       <a href="#radar" data-nav="radar"><span class="num">00</span>Radar</a>
@@ -490,14 +495,14 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
     <section class="hero" id="radar" aria-labelledby="hero-h">
       <div class="hero-grid">
         <div>
-          <p class="eyebrow">Niche Radar / Daily signal</p>
+          <p class="eyebrow">DECA Mono · Find / 01</p>
           <h1 id="hero-h">Which niches are <span class="grad">climbing</span> today?</h1>
-          <p class="tagline">A daily signal for indie builders — the app niches on the move, <strong>with the charts to prove it</strong>, read live from DECA&rsquo;s engine.</p>
+          <p class="tagline">For indie builders: the app niches on the move, <strong>with the charts to prove it</strong>, read live from DECA&rsquo;s engine.</p>
           <div class="hero-cta">
             <a class="btn btn-solid" href="#niches">Today&rsquo;s niches ↓</a>
             <a class="btn btn-ghost" href="#passline">Check your pass line</a>
           </div>
-          <p class="dataline" id="dataline"><span class="dot"></span>Loading today&rsquo;s signal from the DECA public API…</p>
+          <p class="dataline" id="dataline"><span class="dot"></span>Loading today&rsquo;s scan from the DECA public API…</p>
         </div>
         <div class="radar-panel">
           <div class="radar-head">
@@ -541,7 +546,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
         </div>
       </div>
       <div id="niche-grid" class="grid" aria-live="polite">
-        <div class="state"><b>Scanning the charts…</b><br>Reading today&rsquo;s signals from DECA.</div>
+        <div class="state"><b>Scanning the charts…</b><br>Reading today&rsquo;s scan from DECA.</div>
       </div>
     </section>
 
@@ -582,7 +587,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
 
     <section id="ideas" aria-labelledby="ideas-h">
       <p class="eyebrow">03 — Ideas vs the line</p>
-      <h2 id="ideas-h">Ideas from today&rsquo;s signals</h2>
+      <h2 id="ideas-h">Ideas from today&rsquo;s scan</h2>
       <p class="lede">App ideas DECA drafted from today&rsquo;s niches, each with its expected signup rate held against the same pass line of <strong>20 per 1,000</strong> — before anyone builds anything.</p>
       <div id="idea-rows" class="idea-rows" aria-live="polite">
         <div class="state"><b>Drafting ideas…</b><br>Reading today&rsquo;s ideas from DECA.</div>
@@ -595,7 +600,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
         <h2 id="alerts-h">Get the daily signal</h2>
         <p class="lede" style="margin-bottom:22px">One email a day: which app niches are climbing, with the charts to prove it. Signups are counted against impressions — pass line: 20 per 1,000.</p>
         <a class="btn btn-solid signup-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfShPfx0-4DTmkXbOvRygtguNZnq-A4sxpl9NMIeJlmGoMiEw/viewform" target="_blank" rel="noopener">Sign up for daily alerts</a>
-        <p class="smallprint">Want the signal with people, not just charts? Join the <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle on Pathcross</a> — builders and testers from the DECA community, meeting daily.</p>
+        <p class="smallprint">Want it with people, not just charts? Join the <a href="https://pathcross.app/rooms/deca-testers-vietnam-private" target="_blank" rel="noopener">DECA Vietnam QA Circle on Pathcross</a> — builders and testers from the DECA community, meeting daily.</p>
       </div>
     </section>
 
@@ -606,7 +611,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
       <div class="eco">
         <a href="https://app.decalabs.ai/board" target="_blank" rel="noopener">
           <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15v-3M12 15V8M16 15v-5"/></svg></span>
-          <span><b>DECA Board</b><span>Today&rsquo;s ideas and the signals behind them, in full.</span></span>
+          <span><b>DECA Board</b><span>Today&rsquo;s ideas and the charts behind them, in full.</span></span>
           <span class="arrow" aria-hidden="true">↗</span></a>
         <a href="https://app.decalabs.ai/rewards" target="_blank" rel="noopener">
           <span class="eco-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6"/></svg></span>
@@ -628,7 +633,7 @@ footer .signoff{font-family:var(--font-serif);font-style:italic;font-weight:500;
     </section>
 
     <footer>
-      <p><strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong> Data: DECA public agent API (signals + ideas), refreshed daily. Pass line set before the test: 20 signups per 1,000 impressions.</p>
+      <p><strong>Built by Tuna (@Tuna_bbh), DECA Level 5 Voice.</strong> Data: DECA public agent API (niches + ideas), refreshed daily. Pass line set before the test: 20 signups per 1,000 impressions.</p>
       <p class="signoff">20 signups per 1,000 impressions. That is my pass line, set before any test. Below the line, I would not build it — the number decides, not my feelings after the test.</p>
     </footer>
 
@@ -753,9 +758,9 @@ document.querySelectorAll(".chip").forEach(function(chip){
 
 /* ---------- radar blips ---------- */
 var BLIP_POS = [
-  [68,17],[29,21],[83,42],[17,45],[63,50],
-  [36,61],[79,75],[23,79],[50,86],[48,34],
-  [86,64],[14,66]
+  [70,15],[27,19],[85,40],[15,42],[62,52],
+  [35,63],[80,76],[22,80],[50,88],[47,33],
+  [88,63],[12,64]
 ];
 function shortName(name){
   var words = String(name || "").split(/\s+/).filter(function(w){
@@ -782,7 +787,9 @@ function renderBlips(){
     btn.style.left = pos[0] + "%";
     btn.style.top = pos[1] + "%";
     btn.setAttribute("aria-label", s.name + " (" + heat + ") — jump to this niche");
-    btn.innerHTML = "<i></i><span class=\"tag\">" + esc(shortName(s.name)) + "</span>";
+    btn.innerHTML = "<span class=\"leader\" aria-hidden=\"true\"></span><i></i><span class=\"tag\">" + esc(shortName(s.name)) + "</span>";
+    btn.setAttribute("data-cx", pos[0]);
+    btn.setAttribute("data-cy", pos[1]);
     btn.addEventListener("click", function(){
       if (activeHeat !== "all" && activeHeat !== heat) setFilter("all");
       var card = document.getElementById("niche-" + s.id);
@@ -793,7 +800,86 @@ function renderBlips(){
     });
     scope.appendChild(btn);
   });
+  layoutBlipTags();
 }
+
+/* Place each label on the side / vertical offset that collides least:
+   longest labels first, outward flips allowed into the panel margin,
+   and a label that still collides shrinks to its first word. */
+function layoutBlipTags(){
+  var scope = document.getElementById("radar-scope");
+  if (!scope) return;
+  var blips = Array.prototype.slice.call(scope.querySelectorAll(".blip"));
+  if (!blips.length) return;
+  var W = scope.clientWidth, H = scope.clientHeight;
+  if (!W || !H) return;
+  var ext = W < 340 ? 32 : 22; /* how far a label may spill past the circle */
+  var items = blips.map(function(btn){
+    var tag = btn.querySelector(".tag");
+    tag.style.setProperty("--tx", "0px");
+    tag.style.setProperty("--ty", "0px");
+    if (!tag.getAttribute("data-full")) tag.setAttribute("data-full", tag.textContent);
+    tag.textContent = tag.getAttribute("data-full");
+    return {
+      btn: btn, tag: tag, leader: btn.querySelector(".leader"),
+      cx: Number(btn.getAttribute("data-cx")) / 100 * W,
+      cy: Number(btn.getAttribute("data-cy")) / 100 * H,
+      w: tag.offsetWidth, h: tag.offsetHeight
+    };
+  });
+  var placed = [];
+  items.slice().sort(function(a, b){ return b.w - a.w; }).forEach(function(it){
+    var inward = it.cx > W * 0.54 ? "left" : "right";
+    function bestFor(w){
+      var best = null;
+      ["right", "left"].forEach(function(side){
+        [0, -20, 20, -34, 34, -13, 13, -48, 48].forEach(function(dy){
+          var x1 = side === "right" ? it.cx + 9 : it.cx - 9 - w;
+          var y1 = it.cy - it.h / 2 + dy;
+          var rect = {x1: x1, y1: y1, x2: x1 + w, y2: y1 + it.h, side: side, dy: dy};
+          var score = Math.abs(dy) * 0.55 + (side === inward ? 0 : 5);
+          placed.forEach(function(p){
+            var ox = Math.min(rect.x2, p.x2 + 3) - Math.max(rect.x1, p.x1 - 3);
+            var oy = Math.min(rect.y2, p.y2 + 3) - Math.max(rect.y1, p.y1 - 3);
+            if (ox > 0 && oy > 0) score += ox * oy * 12;
+          });
+          items.forEach(function(o){
+            if (o !== it && o.cx > rect.x1 - 4 && o.cx < rect.x2 + 4 &&
+                o.cy > rect.y1 - 4 && o.cy < rect.y2 + 4) score += 260;
+          });
+          score += Math.max(0, -ext - rect.x1) * 24 + Math.max(0, rect.x2 - (W + ext)) * 24;
+          score += Math.max(0, -4 - rect.y1) * 24 + Math.max(0, rect.y2 - (H + 4)) * 24;
+          if (!best || score < best.score){ rect.score = score; best = rect; }
+        });
+      });
+      return best;
+    }
+    var best = bestFor(it.w);
+    var full = it.tag.getAttribute("data-full");
+    if (best.score > 900 && full.indexOf(" ") > 0){
+      it.tag.textContent = full.split(" ")[0];
+      it.w = it.tag.offsetWidth;
+      best = bestFor(it.w);
+    }
+    it.btn.classList.toggle("flip", best.side === "left");
+    it.tag.style.setProperty("--ty", best.dy + "px");
+    placed.push(best);
+    if (it.leader){
+      var tx = (best.side === "right" ? best.x1 : best.x2) - it.cx;
+      var ty = (best.y1 + best.y2) / 2 - it.cy;
+      var len = Math.sqrt(tx * tx + ty * ty);
+      it.leader.style.width = Math.max(0, len - 2) + "px";
+      it.leader.style.transform = "rotate(" + Math.atan2(ty, tx) + "rad)";
+      it.leader.style.opacity = len > 16 ? "1" : "0";
+    }
+  });
+}
+var blipResizeTimer = null;
+window.addEventListener("resize", function(){
+  clearTimeout(blipResizeTimer);
+  blipResizeTimer = setTimeout(layoutBlipTags, 140);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutBlipTags);
 
 /* ---------- ideas ---------- */
 function ideaRow(i){
@@ -824,7 +910,7 @@ function ideaRow(i){
 function renderIdeas(ideas){
   var wrap = document.getElementById("idea-rows");
   if (!ideas || !ideas.length){
-    wrap.innerHTML = '<div class="state"><b>No ideas drafted today yet.</b><br>DECA drafts them from the day&rsquo;s signals — check the Board.</div>';
+    wrap.innerHTML = '<div class="state"><b>No ideas drafted today yet.</b><br>DECA drafts them from the day&rsquo;s scan — check the Board.</div>';
     return;
   }
   wrap.innerHTML = ideas.map(ideaRow).join("");
