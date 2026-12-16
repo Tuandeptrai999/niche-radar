@@ -1,5 +1,7 @@
 # Niche Radar
 
+**Live demo: https://radar-niche.vercel.app/**
+
 A daily signal for indie builders: which app niches are climbing, with the charts to prove it.
 
 Built by [Tuna](https://x.com/Tuna_bbh), DECA Level 5 Voice, on DECA's free public agent API.
